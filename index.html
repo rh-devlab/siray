@@ -2093,9 +2093,15 @@
           signal: timeoutController.signal
         });
 
-        if (!response.ok) {
-          throw new Error('Worker HTTP ' + response.status + ' on Step ' + stepNumber);
+                if (!response.ok) {
+          let errReason = 'Worker HTTP ' + response.status + ' on Step ' + stepNumber;
+          try {
+            const errJson = await response.json();
+            if (errJson && errJson.error) errReason = errJson.error;
+          } catch (_) {}
+          throw new Error(errReason);
         }
+
 
         const data = await response.json();
         if (!data || typeof data.result !== 'string') {
