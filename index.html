@@ -71,7 +71,7 @@
         --badge-l1-fg: #000000;
         --badge-l2-bg: #18181B;
         --badge-l2-fg: #FFFFFF;
-        --scrim: rgba(0, 0, 0, 0.82);
+        --scrim: rgba(0, 0, 0, 0.85);
         --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
         --radius-none: 0px;
@@ -99,7 +99,7 @@
         --badge-l1-fg: #FFFFFF;
         --badge-l2-bg: #E4E4E7;
         --badge-l2-fg: #000000;
-        --scrim: rgba(255, 255, 255, 0.82);
+        --scrim: rgba(255, 255, 255, 0.85);
       }
 
       body {
@@ -349,6 +349,10 @@
         font-size: 0.75rem;
       }
 
+      .btn-full {
+        width: 100%;
+      }
+
       .hero-section {
         border: 1px solid var(--border-crisp);
         background-color: var(--bg-surface);
@@ -432,7 +436,8 @@
         pointer-events: none;
       }
 
-      .text-input {
+      .text-input,
+      .textarea-input {
         width: 100%;
         min-height: 2.875rem;
         padding: 0.625rem 0.875rem;
@@ -441,21 +446,93 @@
         border-radius: var(--radius-md);
         color: var(--text-primary);
         font-family: var(--font-mono);
-        font-size: 1rem;
+        font-size: 0.9375rem;
         transition: border-color var(--transition-fast);
+      }
+
+      .textarea-input {
+        min-height: 5.5rem;
+        resize: vertical;
+        line-height: 1.5;
       }
 
       .text-input-with-icon {
         padding-left: 2.5rem;
       }
 
-      .text-input::placeholder {
+      .text-input::placeholder,
+      .textarea-input::placeholder {
         color: var(--text-muted);
       }
 
-      .text-input:focus {
+      .text-input:focus,
+      .textarea-input:focus {
         border-color: var(--text-primary);
         outline: none;
+      }
+
+      .owner-controls-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        padding: 0.625rem 0.875rem;
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-page);
+        border-radius: var(--radius-md);
+      }
+
+      .checkbox-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.625rem;
+        cursor: pointer;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        user-select: none;
+      }
+
+      .checkbox-toggle input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 1.125rem;
+        height: 1.125rem;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-page);
+        display: inline-grid;
+        place-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .checkbox-toggle input[type="checkbox"]::before {
+        content: "";
+        width: 0.625rem;
+        height: 0.625rem;
+        transform: scale(0);
+        background-color: var(--btn-primary-fg);
+        clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        transition: transform 120ms ease-in-out;
+      }
+
+      .checkbox-toggle input[type="checkbox"]:checked {
+        background-color: var(--btn-primary-bg);
+        border-color: var(--btn-primary-bg);
+      }
+
+      .checkbox-toggle input[type="checkbox"]:checked::before {
+        transform: scale(1);
+      }
+
+      .owner-pill-note {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
       }
 
       .form-hint {
@@ -982,8 +1059,8 @@
 
       dialog.modal-dialog {
         margin: auto;
-        width: min(100% - 2rem, 32rem);
-        max-height: 90dvh;
+        width: min(100% - 2rem, 34rem);
+        max-height: 92dvh;
         border: 1px solid var(--border-strong);
         border-radius: var(--radius-md);
         background-color: var(--bg-surface);
@@ -1000,16 +1077,22 @@
       .modal-card {
         display: flex;
         flex-direction: column;
-        max-height: 90dvh;
+        max-height: 92dvh;
       }
 
       .modal-header {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
         gap: 0.75rem;
         padding: 1rem 1.25rem;
         border-bottom: 1px solid var(--border-crisp);
+      }
+
+      .modal-title-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
       }
 
       .modal-title {
@@ -1018,6 +1101,13 @@
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
+      }
+
+      .modal-subtitle {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        font-family: var(--font-mono);
+        line-height: 1.45;
       }
 
       .modal-body {
@@ -1033,9 +1123,13 @@
         border-top: 1px solid var(--border-crisp);
         display: flex;
         align-items: center;
-        justify-content: flex-end;
+        justify-content: space-between;
         gap: 0.5rem;
         flex-wrap: wrap;
+      }
+
+      .modal-footer-end {
+        justify-content: flex-end;
       }
 
       .field-group {
@@ -1056,6 +1150,53 @@
       .field-help {
         font-size: 0.8125rem;
         color: var(--text-muted);
+      }
+
+      .field-error {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-primary);
+        border: 1px dashed var(--text-primary);
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-page);
+      }
+
+      .auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .auth-divider::before,
+      .auth-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background-color: var(--border-crisp);
+      }
+
+      .auth-actions-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .hash-preview {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        background-color: var(--bg-page);
+        border: 1px solid var(--border-crisp);
+        border-radius: var(--radius-sm);
+        padding: 0.625rem 0.75rem;
+        overflow-wrap: anywhere;
       }
 
       .package-list {
@@ -1111,11 +1252,6 @@
         font-variant-numeric: tabular-nums;
       }
 
-      .package-sub {
-        font-size: 0.8125rem;
-        color: var(--text-muted);
-      }
-
       .tma-note {
         font-family: var(--font-mono);
         font-size: 0.75rem;
@@ -1124,6 +1260,14 @@
         background-color: var(--bg-page);
         padding: 0.75rem;
         border-radius: var(--radius-sm);
+      }
+
+      .topup-balance-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
       }
 
       .toast-region {
@@ -1206,7 +1350,7 @@
             </svg>
           </span>
           <span class="brand-name">SIRAY</span>
-          <span class="brand-tag">X-Ray v1</span>
+          <span class="brand-tag">X-Ray v2</span>
         </a>
 
         <nav class="nav-actions" aria-label="Primary Controls">
@@ -1218,6 +1362,14 @@
             </svg>
             <span id="token-meter-text">Tokens: 0</span>
             <span id="buy-tokens-label" class="token-plus">Buy Tokens</span>
+          </button>
+
+          <button type="button" id="identity-lock-btn" class="btn btn-sm" aria-label="Identity and Lock Settings">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Identity / Lock</span>
           </button>
 
           <button type="button" id="open-settings-btn" class="btn btn-icon" aria-label="Configure Cloudflare Worker URL">
@@ -1252,7 +1404,7 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
         </svg>
-        <span>Open via Telegram Mini App (@siray_xray_bot) to verify ownership, sync balance, and run X-Ray scans.</span>
+        <span>Browser Sovereign Mode active. Token top-ups launch via Telegram Deep-Link (@siray_xray_bot).</span>
       </div>
 
       <section class="hero-section" aria-labelledby="hero-heading">
@@ -1311,6 +1463,14 @@
               </svg>
               <span>Stop</span>
             </button>
+          </div>
+
+          <div id="owner-controls-row" class="owner-controls-row hidden">
+            <label class="checkbox-toggle" for="force-fresh-checkbox">
+              <input type="checkbox" id="force-fresh-checkbox" />
+              <span>Force Fresh AI Scan (Bypass Cache)</span>
+            </label>
+            <span class="owner-pill-note">Owner Privilege Active</span>
           </div>
 
           <div class="form-hint">
@@ -1416,10 +1576,95 @@
     <footer class="site-footer">
       <div class="footer-inner">
         <span>SIRAY ARCHITECTURE X-RAY &middot; STATIC ZERO-BUILD</span>
-        <span>SERVER-SYNCED LEDGER &middot; TELEGRAM MINI APP</span>
+        <span>ZERO-KNOWLEDGE IDENTITY &middot; HYBRID LEDGER</span>
       </div>
     </footer>
   </div>
+
+  <!-- Sovereign Cryptographic Identity Gate Modal -->
+  <dialog id="auth-gate-dialog" class="modal-dialog" aria-labelledby="auth-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-stack">
+          <h2 id="auth-modal-title" class="modal-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>SIRAY Sovereign Authentication</span>
+          </h2>
+          <p class="modal-subtitle">Decentralized Zero-Knowledge Cryptographic Profile Gate for Sovereign Architecture X-Ray</p>
+        </div>
+        <button type="button" id="auth-close-btn" class="btn btn-icon btn-sm hidden" aria-label="Close identity modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="auth-gate-form">
+        <div class="modal-body">
+          <div class="field-group">
+            <label for="seed-phrase-input" class="field-label">CRYPTOGRAPHIC 16-WORD ALPHANUMERIC SEED PHRASE</label>
+            <textarea
+              id="seed-phrase-input"
+              class="textarea-input"
+              placeholder="Enter or paste your 16-word alphanumeric seed phrase or passphrase..."
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              required
+            ></textarea>
+          </div>
+
+          <div id="auth-seed-tools" class="auth-actions-row hidden">
+            <button type="button" id="copy-seed-btn" class="btn btn-sm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copy Seed Phrase</span>
+            </button>
+          </div>
+
+          <p id="auth-offline-note" class="tma-note hidden">
+            Save this 16-word seed phrase offline in a secure password manager. Only its SHA-256 hash is computed in-browser and sent to the Worker; the raw seed never leaves your device.
+          </p>
+
+          <div id="auth-hash-preview" class="hash-preview hidden"></div>
+
+          <div id="auth-error" class="field-error hidden" role="alert"></div>
+
+          <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-full">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Authenticate &amp; Enter</span>
+          </button>
+
+          <div class="auth-divider">OR CREATE NEW IDENTITY</div>
+
+          <button type="button" id="generate-identity-btn" class="btn btn-full">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+            </svg>
+            <span>Generate New Siray Identity</span>
+          </button>
+        </div>
+        <div id="auth-modal-footer" class="modal-footer hidden">
+          <button type="button" id="auth-logout-btn" class="btn btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>Log Out / Clear Seed</span>
+          </button>
+          <button type="button" id="auth-footer-close-btn" class="btn btn-sm">Close</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
 
   <dialog id="settings-dialog" class="modal-dialog" aria-labelledby="settings-modal-title">
     <div class="modal-card">
@@ -1452,12 +1697,12 @@
               required
             />
             <p class="field-help">
-              Receives JSON POST requests for <code>balance</code>, <code>create_invoice</code>, and 6-step <code>scan</code> actions.
+              Receives JSON POST requests for <code>balance</code>, <code>create_invoice</code>, <code>create_browser_order</code>, and 6-step <code>analyze</code> actions.
             </p>
           </div>
-          <div id="settings-error" class="field-help hidden" role="alert"></div>
+          <div id="settings-error" class="field-error hidden" role="alert"></div>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer modal-footer-end">
           <button type="button" id="reset-worker-btn" class="btn btn-sm">Reset Default</button>
           <button type="button" class="btn btn-sm" data-close-dialog="settings-dialog">Cancel</button>
           <button type="submit" class="btn btn-sm btn-primary">Save Endpoint</button>
@@ -1483,9 +1728,19 @@
         </button>
       </div>
       <div class="modal-body">
-        <p class="field-help">
-          Current Balance: <strong id="modal-token-balance">0</strong> tokens. Select a Telegram Stars (XTR) package to top up your account.
-        </p>
+        <div class="topup-balance-row">
+          <p class="field-help">
+            Current Balance: <strong id="modal-token-balance">0</strong> tokens. Select a Telegram Stars (XTR) package.
+          </p>
+          <button type="button" id="refresh-balance-btn" class="btn btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span>Refresh Balance</span>
+          </button>
+        </div>
 
         <div id="package-list" class="package-list">
           <div class="package-card">
@@ -1496,7 +1751,7 @@
               </div>
               <span class="package-tokens">15,000 Tokens</span>
             </div>
-            <button type="button" class="btn btn-sm btn-primary buy-stars-btn" data-package-id="pulse" data-stars="10" data-label="Pulse Pass">
+            <button type="button" class="btn btn-sm btn-primary buy-stars-btn" data-pkg="pulse" data-stars="10" data-label="Pulse Pass">
               10 Stars
             </button>
           </div>
@@ -1509,7 +1764,7 @@
               </div>
               <span class="package-tokens">45,000 Tokens</span>
             </div>
-            <button type="button" class="btn btn-sm btn-primary buy-stars-btn" data-package-id="builder" data-stars="25" data-label="Builder Pack">
+            <button type="button" class="btn btn-sm btn-primary buy-stars-btn" data-pkg="builder" data-stars="25" data-label="Builder Pack">
               25 Stars
             </button>
           </div>
@@ -1522,7 +1777,7 @@
               </div>
               <span class="package-tokens">1,00,000 Tokens</span>
             </div>
-            <button type="button" class="btn btn-sm btn-primary buy-stars-btn" data-package-id="architect" data-stars="50" data-label="Architect Vault">
+            <button type="button" class="btn btn-sm btn-primary buy-stars-btn" data-pkg="architect" data-stars="50" data-label="Architect Vault">
               50 Stars
             </button>
           </div>
@@ -1532,7 +1787,7 @@
           Environment: Checking Telegram WebApp SDK...
         </div>
       </div>
-      <div class="modal-footer">
+      <div class="modal-footer modal-footer-end">
         <button type="button" class="btn btn-sm" data-close-dialog="topup-dialog">Close</button>
       </div>
     </div>
@@ -1554,8 +1809,10 @@
 
     const CONFIG = {
       PREFS_KEY: 'siray_ui_prefs_v1',
-      REQUEST_TIMEOUT_MS: 45000,
+      IDENTITY_KEY: 'siray_sovereign_identity_v1',
+      REQUEST_TIMEOUT_MS: 60000,
       DEFAULT_WORKER_URL: WORKER_URL,
+      RATE_LIMIT_STATUS_TEXT: 'Deep architecture synthesis in progress — heavy compute queue, typically takes 1–3 minutes. Keep tab open...',
       STEPS: [
         { step: 1, code: '01', title: 'ASCII System Architecture' },
         { step: 2, code: '02', title: 'Frontend & Language X-Ray' },
@@ -1569,6 +1826,8 @@
     const appState = {
       theme: 'dark',
       workerUrl: CONFIG.DEFAULT_WORKER_URL,
+      seedPhrase: '',
+      accountHash: '',
       tokensBalance: 0,
       isOwner: false,
       isScanning: false,
@@ -1586,6 +1845,7 @@
       tokenMeterBtn: document.querySelector('#token-meter-btn'),
       tokenMeterText: document.querySelector('#token-meter-text'),
       buyTokensLabel: document.querySelector('#buy-tokens-label'),
+      identityLockBtn: document.querySelector('#identity-lock-btn'),
       openSettingsBtn: document.querySelector('#open-settings-btn'),
       themeToggleBtn: document.querySelector('#theme-toggle-btn'),
       themeIconSun: document.querySelector('#theme-icon-sun'),
@@ -1597,6 +1857,8 @@
       resumeScanBtn: document.querySelector('#resume-scan-btn'),
       resumeScanBtnText: document.querySelector('#resume-scan-btn-text'),
       abortScanBtn: document.querySelector('#abort-scan-btn'),
+      ownerControlsRow: document.querySelector('#owner-controls-row'),
+      forceFreshCheckbox: document.querySelector('#force-fresh-checkbox'),
       workerStatusDot: document.querySelector('#worker-status-dot'),
       workerStatusText: document.querySelector('#worker-status-text'),
       alertBanner: document.querySelector('#alert-banner'),
@@ -1617,6 +1879,20 @@
       copyAsciiBtn: document.querySelector('#copy-ascii-btn'),
       blueprintSection: document.querySelector('#blueprint-section'),
       blueprintStack: document.querySelector('#blueprint-stack'),
+      authGateDialog: document.querySelector('#auth-gate-dialog'),
+      authGateForm: document.querySelector('#auth-gate-form'),
+      authCloseBtn: document.querySelector('#auth-close-btn'),
+      seedPhraseInput: document.querySelector('#seed-phrase-input'),
+      authSeedTools: document.querySelector('#auth-seed-tools'),
+      copySeedBtn: document.querySelector('#copy-seed-btn'),
+      authOfflineNote: document.querySelector('#auth-offline-note'),
+      authHashPreview: document.querySelector('#auth-hash-preview'),
+      authError: document.querySelector('#auth-error'),
+      authSubmitBtn: document.querySelector('#auth-submit-btn'),
+      generateIdentityBtn: document.querySelector('#generate-identity-btn'),
+      authModalFooter: document.querySelector('#auth-modal-footer'),
+      authLogoutBtn: document.querySelector('#auth-logout-btn'),
+      authFooterCloseBtn: document.querySelector('#auth-footer-close-btn'),
       settingsDialog: document.querySelector('#settings-dialog'),
       settingsForm: document.querySelector('#settings-form'),
       workerUrlInput: document.querySelector('#worker-url-input'),
@@ -1624,6 +1900,7 @@
       resetWorkerBtn: document.querySelector('#reset-worker-btn'),
       topupDialog: document.querySelector('#topup-dialog'),
       modalTokenBalance: document.querySelector('#modal-token-balance'),
+      refreshBalanceBtn: document.querySelector('#refresh-balance-btn'),
       tmaEnvironmentNote: document.querySelector('#tma-environment-note'),
       toastRegion: document.querySelector('#toast-region')
     };
@@ -1656,6 +1933,84 @@
       }
     }
 
+    function loadSovereignIdentity() {
+      try {
+        const raw = window.localStorage.getItem(CONFIG.IDENTITY_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (
+          parsed &&
+          typeof parsed.seedPhrase === 'string' &&
+          parsed.seedPhrase.trim() !== '' &&
+          typeof parsed.accountHash === 'string' &&
+          /^[0-9a-f]{64}$/.test(parsed.accountHash)
+        ) {
+          return {
+            seedPhrase: parsed.seedPhrase.trim(),
+            accountHash: parsed.accountHash
+          };
+        }
+        return null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function saveSovereignIdentity(seedPhrase, accountHash) {
+      try {
+        window.localStorage.setItem(CONFIG.IDENTITY_KEY, JSON.stringify({
+          seedPhrase: seedPhrase,
+          accountHash: accountHash
+        }));
+      } catch (err) {
+        return;
+      }
+    }
+
+    function clearSovereignIdentity() {
+      appState.seedPhrase = '';
+      appState.accountHash = '';
+      try {
+        window.localStorage.removeItem(CONFIG.IDENTITY_KEY);
+      } catch (err) {
+        return;
+      }
+    }
+
+    async function computeSha256Hex(text) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(text);
+      const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(function (b) {
+        return b.toString(16).padStart(2, '0');
+      }).join('');
+    }
+
+    function generateSovereignSeedPhrase() {
+      const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      const alphabetLen = alphabet.length;
+      const words = [];
+      for (let w = 0; w < 16; w++) {
+        let token = '';
+        while (token.length < 6) {
+          const buf = new Uint8Array(12);
+          window.crypto.getRandomValues(buf);
+          for (let i = 0; i < buf.length && token.length < 6; i++) {
+            if (buf[i] < 252) {
+              token += alphabet[buf[i] % alphabetLen];
+            }
+          }
+        }
+        words.push(token);
+      }
+      return words.join(' ');
+    }
+
+    function normalizeSeedPhrase(raw) {
+      return String(raw || '').trim().replace(/\s+/g, ' ');
+    }
+
     function formatNumber(num) {
       return new Intl.NumberFormat('en-US').format(Math.max(0, Math.floor(num)));
     }
@@ -1681,7 +2036,7 @@
         if (item.parentNode) {
           item.parentNode.removeChild(item);
         }
-      }, 3200);
+      }, 3400);
     }
 
     function applyTheme(theme) {
@@ -1695,6 +2050,8 @@
     }
 
     function updateTokenUI() {
+      dom.ownerControlsRow.classList.toggle('hidden', !appState.isOwner);
+
       if (appState.isOwner) {
         dom.tokenMeterText.textContent = 'OWNER \u00B7 UNLIMITED';
         dom.buyTokensLabel.classList.add('hidden');
@@ -2083,6 +2440,7 @@
       appState.isScanning = scanning;
       dom.runScanBtn.disabled = scanning;
       dom.targetUrlInput.disabled = scanning;
+      dom.forceFreshCheckbox.disabled = scanning;
       dom.runScanBtnText.textContent = scanning ? 'Scanning...' : 'Run Deep X-Ray';
       dom.abortScanBtn.classList.toggle('hidden', !scanning);
       updateResumeButton();
@@ -2120,43 +2478,156 @@
       try {
         await navigator.clipboard.writeText(text);
         showToast(successMsg);
+        return true;
       } catch (err) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) {
+            showToast(successMsg);
+            return true;
+          }
+        } catch (fallbackErr) {
+          return false;
+        }
         showToast('Clipboard permission denied.');
+        return false;
       }
     }
 
-    function downloadTextFile(content, filename) {
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = filename;
-      document.body.appendChild(anchor);
-      anchor.click();
-      document.body.removeChild(anchor);
-      window.setTimeout(function () {
-        URL.revokeObjectURL(url);
-      }, 1000);
+    function isTelegramWebView() {
+      return Boolean(initData) || Boolean(tg && tg.platform && tg.platform !== 'unknown');
+    }
+
+    async function bulletproofDownloadReport(content, filename) {
+      if (!content) {
+        showToast('No report content available yet.');
+        return;
+      }
+
+      const inTelegram = isTelegramWebView();
+      let blobClicked = false;
+
+      if (!inTelegram) {
+        try {
+          const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+          const blobUrl = URL.createObjectURL(blob);
+          const anchor = document.createElement('a');
+          anchor.href = blobUrl;
+          anchor.download = filename;
+          anchor.rel = 'noopener';
+          document.body.appendChild(anchor);
+          anchor.click();
+          document.body.removeChild(anchor);
+          window.setTimeout(function () {
+            URL.revokeObjectURL(blobUrl);
+          }, 1500);
+          blobClicked = true;
+        } catch (err) {
+          blobClicked = false;
+        }
+      }
+
+      if (blobClicked) {
+        showToast('Report downloaded (' + filename + ').');
+        return;
+      }
+
+      if (typeof navigator.share === 'function') {
+        try {
+          const fileObj = typeof File === 'function'
+            ? new File([content], filename, { type: 'text/plain;charset=utf-8' })
+            : null;
+          if (fileObj && navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+            await navigator.share({ title: filename, files: [fileObj] });
+            showToast('Report shared.');
+            return;
+          }
+          await navigator.share({ title: filename, text: content });
+          showToast('Report shared.');
+          return;
+        } catch (shareErr) {
+          if (shareErr && shareErr.name === 'AbortError') {
+            return;
+          }
+        }
+      }
+
+      try {
+        const dataUri = 'data:text/plain;charset=utf-8,' + encodeURIComponent(content);
+        const link = document.createElement('a');
+        link.href = dataUri;
+        link.download = filename;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (dataErr) {
+        // Continue to clipboard fallback
+      }
+
+      const copied = await copyToClipboard(
+        content,
+        'Report copied to clipboard (WebView download fallback).'
+      );
+      if (!copied) {
+        showAlert('Export Ready', 'Copy your report using the "Copy Full Blueprint (.md)" button above.');
+      }
+    }
+
+    function sleepWithAbort(ms, signal) {
+      return new Promise(function (resolve, reject) {
+        if (signal && signal.aborted) {
+          reject(new Error('Scan aborted by user.'));
+          return;
+        }
+        const timerId = window.setTimeout(function () {
+          if (signal) {
+            signal.removeEventListener('abort', onAbort);
+          }
+          resolve();
+        }, ms);
+
+        function onAbort() {
+          window.clearTimeout(timerId);
+          reject(new Error('Scan aborted by user.'));
+        }
+
+        if (signal) {
+          signal.addEventListener('abort', onAbort, { once: true });
+        }
+      });
     }
 
     async function parseWorkerError(response) {
       let parsedMessage = '';
+      let parsedJson = null;
       try {
-        const errJson = await response.json();
-        if (errJson && typeof errJson.error === 'string' && errJson.error.trim() !== '') {
-          parsedMessage = errJson.error.trim();
-        } else if (errJson && typeof errJson.message === 'string' && errJson.message.trim() !== '') {
-          parsedMessage = errJson.message.trim();
+        parsedJson = await response.json();
+        if (parsedJson && typeof parsedJson.error === 'string' && parsedJson.error.trim() !== '') {
+          parsedMessage = parsedJson.error.trim();
+        } else if (parsedJson && typeof parsedJson.message === 'string' && parsedJson.message.trim() !== '') {
+          parsedMessage = parsedJson.message.trim();
         }
       } catch (e) {
         parsedMessage = '';
       }
       const err = new Error(parsedMessage || ('Worker HTTP ' + response.status));
       err.status = response.status;
+      err.data = parsedJson;
       return err;
     }
 
-    async function postWorkerJson(payload, signal) {
+    async function postWorkerJson(payload, signal, options) {
+      const opts = options || {};
       const timeoutController = new AbortController();
       const timerId = window.setTimeout(function () {
         timeoutController.abort();
@@ -2169,21 +2640,50 @@
         signal.addEventListener('abort', onParentAbort, { once: true });
       }
 
+      const enrichedPayload = Object.assign({}, payload, {
+        initData: initData,
+        accountHash: appState.accountHash
+      });
+
       try {
         const response = await fetch(appState.workerUrl, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify(payload),
+          body: JSON.stringify(enrichedPayload),
           signal: timeoutController.signal
         });
+
+        if (response.status === 429 && opts.allowRateLimitReturn) {
+          let rlData = {};
+          try {
+            rlData = await response.json();
+          } catch (e) {
+            rlData = {};
+          }
+          return {
+            rateLimited: true,
+            retryAfter: Number.isFinite(rlData && rlData.retryAfter) && rlData.retryAfter > 0
+              ? rlData.retryAfter
+              : 10
+          };
+        }
 
         if (!response.ok) {
           throw await parseWorkerError(response);
         }
 
         const data = await response.json();
+        if (data && data.rateLimited === true && opts.allowRateLimitReturn) {
+          return {
+            rateLimited: true,
+            retryAfter: Number.isFinite(data.retryAfter) && data.retryAfter > 0
+              ? data.retryAfter
+              : 10
+          };
+        }
+
         if (data && typeof data.error === 'string' && data.error.trim() !== '') {
           const appErr = new Error(data.error.trim());
           appErr.status = response.status;
@@ -2199,10 +2699,12 @@
     }
 
     async function refreshServerBalance() {
+      if (!initData && !appState.accountHash) {
+        return null;
+      }
       try {
         const data = await postWorkerJson({
-          action: 'balance',
-          initData: initData
+          action: 'balance'
         });
         appState.isOwner = data.isOwner === true;
         appState.tokensBalance = Number.isFinite(data.balance) && data.balance >= 0
@@ -2226,6 +2728,11 @@
 
     async function runDeepXRay(targetUrl, startFromStep) {
       hideAlert();
+
+      if (!initData && !appState.accountHash) {
+        openAuthGateModal(false);
+        return;
+      }
 
       if (!appState.isOwner && appState.tokensBalance <= 0) {
         appState.pausedStep = startFromStep || 1;
@@ -2291,22 +2798,53 @@
           dom.pipelineSummaryStatus.textContent = 'Running ' + meta.code + ' / 06';
           renderStepper();
 
-          let stepData;
-          try {
-            stepData = await postWorkerJson({
+          let stepData = null;
+          while (true) {
+            if (appState.abortController.signal.aborted) {
+              throw new Error('Scan aborted by user.');
+            }
+
+            const analyzePayload = {
               action: 'analyze',
-              initData: initData,
               url: targetUrl,
               step: meta.step
-            }, appState.abortController.signal);
-          } catch (stepErr) {
-            if (!appState.isOwner && isLowBalanceError(stepErr)) {
-              appState.pausedStep = meta.step;
-              appState.stepStatuses[meta.step] = 'paused';
-              pausedByLowBalance = true;
-              break;
+            };
+            if (appState.isOwner && dom.forceFreshCheckbox.checked) {
+              analyzePayload.forceFresh = true;
             }
-            throw stepErr;
+
+            try {
+              stepData = await postWorkerJson(
+                analyzePayload,
+                appState.abortController.signal,
+                { allowRateLimitReturn: true }
+              );
+            } catch (stepErr) {
+              if (!appState.isOwner && isLowBalanceError(stepErr)) {
+                appState.pausedStep = meta.step;
+                appState.stepStatuses[meta.step] = 'paused';
+                pausedByLowBalance = true;
+                stepData = null;
+                break;
+              }
+              throw stepErr;
+            }
+
+            if (stepData && stepData.rateLimited) {
+              appState.stepStatuses[meta.step] = 'scanning';
+              dom.pipelineSummaryStatus.textContent = CONFIG.RATE_LIMIT_STATUS_TEXT;
+              renderStepper();
+              const waitSeconds = Number.isFinite(stepData.retryAfter) ? stepData.retryAfter : 10;
+              await sleepWithAbort((waitSeconds + 2) * 1000, appState.abortController.signal);
+              dom.pipelineSummaryStatus.textContent = 'Running ' + meta.code + ' / 06';
+              continue;
+            }
+
+            break;
+          }
+
+          if (pausedByLowBalance) {
+            break;
           }
 
           if (!stepData || typeof stepData.result !== 'string') {
@@ -2393,6 +2931,34 @@
       }
     }
 
+    function openAuthGateModal(allowDismiss) {
+      const canClose = Boolean(allowDismiss) || Boolean(initData) || Boolean(appState.accountHash);
+      dom.authCloseBtn.classList.toggle('hidden', !canClose);
+      dom.authModalFooter.classList.toggle('hidden', !appState.accountHash && !initData);
+      dom.authLogoutBtn.classList.toggle('hidden', !appState.accountHash);
+      dom.authError.classList.add('hidden');
+      dom.authError.textContent = '';
+
+      if (appState.seedPhrase) {
+        dom.seedPhraseInput.value = appState.seedPhrase;
+        dom.authSeedTools.classList.remove('hidden');
+        dom.authOfflineNote.classList.remove('hidden');
+      } else {
+        dom.seedPhraseInput.value = '';
+        dom.authSeedTools.classList.add('hidden');
+        dom.authOfflineNote.classList.add('hidden');
+      }
+
+      if (appState.accountHash) {
+        dom.authHashPreview.textContent = 'Account Hash (SHA-256): ' + appState.accountHash;
+        dom.authHashPreview.classList.remove('hidden');
+      } else {
+        dom.authHashPreview.classList.add('hidden');
+      }
+
+      openDialog(dom.authGateDialog);
+    }
+
     function openSettingsModal() {
       dom.workerUrlInput.value = appState.workerUrl || CONFIG.DEFAULT_WORKER_URL;
       dom.settingsError.classList.add('hidden');
@@ -2407,51 +2973,66 @@
       if (hasInitData) {
         dom.tmaEnvironmentNote.textContent = 'Telegram Mini App verified. Stars (XTR) invoice checkout is active.';
       } else {
-        dom.tmaEnvironmentNote.textContent = 'Opened outside Telegram. Open via @siray_xray_bot in Telegram to complete Stars (XTR) payments.';
+        dom.tmaEnvironmentNote.textContent = 'Browser Mode active. Selecting a package opens a Telegram Deep-Link (@siray_xray_bot) to complete Stars (XTR) payment, then click Refresh Balance.';
       }
     }
 
-    async function handleStarsPurchase(packageId, label, btn) {
+    async function handleStarsPurchase(pkgId, label, btn) {
       const originalText = btn.textContent;
       btn.disabled = true;
-      btn.textContent = 'Creating...';
+      btn.textContent = 'Processing...';
 
       try {
-              const data = await postWorkerJson({
-        action: 'create_invoice',
-        initData: initData,
-        pkg: packageId
-      });
-
-
-        if (!data || typeof data.invoiceLink !== 'string' || data.invoiceLink.trim() === '') {
-          throw new Error('Worker did not return a valid invoiceLink.');
-        }
-
-        if (tg && typeof tg.openInvoice === 'function') {
-          tg.openInvoice(data.invoiceLink, async function (status) {
-            if (status === 'paid') {
-              showToast('Payment confirmed (' + label + '). Syncing balance...');
-              await refreshServerBalance();
-              closeDialog(dom.topupDialog);
-              if (appState.pausedStep && appState.currentTargetUrl && appState.tokensBalance > 0) {
-                runDeepXRay(appState.currentTargetUrl, appState.pausedStep);
-              }
-            } else if (status === 'cancelled') {
-              showToast('Invoice cancelled.');
-            } else if (status === 'failed') {
-              showAlert('Payment Failed', 'Telegram Stars payment failed. Please try again.');
-            }
+        if (initData) {
+          const data = await postWorkerJson({
+            action: 'create_invoice',
+            pkg: pkgId
           });
+
+          if (!data || typeof data.invoiceLink !== 'string' || data.invoiceLink.trim() === '') {
+            throw new Error('Worker did not return a valid invoiceLink.');
+          }
+
+          if (tg && typeof tg.openInvoice === 'function') {
+            tg.openInvoice(data.invoiceLink, async function (status) {
+              if (status === 'paid') {
+                showToast('Payment confirmed (' + label + '). Syncing balance...');
+                await refreshServerBalance();
+                closeDialog(dom.topupDialog);
+                if (appState.pausedStep && appState.currentTargetUrl && appState.tokensBalance > 0) {
+                  runDeepXRay(appState.currentTargetUrl, appState.pausedStep);
+                }
+              } else if (status === 'cancelled') {
+                showToast('Invoice cancelled.');
+              } else if (status === 'failed') {
+                showAlert('Payment Failed', 'Telegram Stars payment failed. Please try again.');
+              }
+            });
+          } else {
+            window.open(data.invoiceLink, '_blank', 'noopener');
+          }
         } else {
-          showAlert(
-            'Telegram Mini App Required',
-            'Invoice generated, but Telegram WebApp openInvoice() is unavailable outside Telegram.'
-          );
+          if (!appState.accountHash) {
+            closeDialog(dom.topupDialog);
+            openAuthGateModal(false);
+            return;
+          }
+
+          const data = await postWorkerJson({
+            action: 'create_browser_order',
+            pkg: pkgId
+          });
+
+          if (!data || typeof data.deepLink !== 'string' || data.deepLink.trim() === '') {
+            throw new Error('Worker did not return a valid deepLink.');
+          }
+
+          window.open(data.deepLink, '_blank', 'noopener');
+          showToast('Telegram checkout opened for ' + label + '. Click Refresh Balance after paying.');
         }
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Failed to create Stars invoice.';
-        showAlert('Invoice Error', message);
+        const message = err instanceof Error ? err.message : 'Failed to initiate Stars payment.';
+        showAlert('Payment Error', message);
       } finally {
         btn.disabled = false;
         btn.textContent = originalText;
@@ -2465,10 +3046,26 @@
         saveUiPrefs();
       });
 
+      dom.identityLockBtn.addEventListener('click', function () {
+        openAuthGateModal(true);
+      });
+
       dom.openSettingsBtn.addEventListener('click', openSettingsModal);
+
       dom.tokenMeterBtn.addEventListener('click', function () {
         if (!appState.isOwner) {
           openDialog(dom.topupDialog);
+        }
+      });
+
+      dom.refreshBalanceBtn.addEventListener('click', async function () {
+        dom.refreshBalanceBtn.disabled = true;
+        await refreshServerBalance();
+        dom.refreshBalanceBtn.disabled = false;
+        showToast('Balance synced.');
+        if (appState.pausedStep && appState.currentTargetUrl && (appState.isOwner || appState.tokensBalance > 0)) {
+          closeDialog(dom.topupDialog);
+          runDeepXRay(appState.currentTargetUrl, appState.pausedStep);
         }
       });
 
@@ -2488,6 +3085,91 @@
         });
       });
 
+      dom.authGateDialog.addEventListener('cancel', function (e) {
+        if (!initData && !appState.accountHash) {
+          e.preventDefault();
+        }
+      });
+
+      dom.authCloseBtn.addEventListener('click', function () {
+        if (initData || appState.accountHash) {
+          closeDialog(dom.authGateDialog);
+        }
+      });
+
+      dom.authFooterCloseBtn.addEventListener('click', function () {
+        if (initData || appState.accountHash) {
+          closeDialog(dom.authGateDialog);
+        }
+      });
+
+      dom.generateIdentityBtn.addEventListener('click', async function () {
+        const seed = generateSovereignSeedPhrase();
+        dom.seedPhraseInput.value = seed;
+        dom.authSeedTools.classList.remove('hidden');
+        dom.authOfflineNote.classList.remove('hidden');
+        dom.authError.classList.add('hidden');
+        try {
+          const hash = await computeSha256Hex(seed);
+          dom.authHashPreview.textContent = 'Account Hash (SHA-256): ' + hash;
+          dom.authHashPreview.classList.remove('hidden');
+        } catch (err) {
+          dom.authHashPreview.classList.add('hidden');
+        }
+      });
+
+      dom.copySeedBtn.addEventListener('click', function () {
+        const seed = normalizeSeedPhrase(dom.seedPhraseInput.value);
+        if (!seed) {
+          showToast('No seed phrase to copy.');
+          return;
+        }
+        copyToClipboard(seed, 'Seed phrase copied. Store it offline.');
+      });
+
+      dom.authGateForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const normalized = normalizeSeedPhrase(dom.seedPhraseInput.value);
+
+        if (normalized.length < 6) {
+          dom.authError.textContent = 'Enter a valid cryptographic seed phrase or passphrase (minimum 6 characters).';
+          dom.authError.classList.remove('hidden');
+          return;
+        }
+
+        dom.authError.classList.add('hidden');
+        dom.authSubmitBtn.disabled = true;
+
+        try {
+          const hash = await computeSha256Hex(normalized);
+          appState.seedPhrase = normalized;
+          appState.accountHash = hash;
+          saveSovereignIdentity(normalized, hash);
+          closeDialog(dom.authGateDialog);
+          showToast('Sovereign identity authenticated.');
+          await refreshServerBalance();
+        } catch (err) {
+          dom.authError.textContent = 'WebCrypto SHA-256 hashing failed in this browser.';
+          dom.authError.classList.remove('hidden');
+        } finally {
+          dom.authSubmitBtn.disabled = false;
+        }
+      });
+
+      dom.authLogoutBtn.addEventListener('click', function () {
+        clearSovereignIdentity();
+        appState.isOwner = false;
+        appState.tokensBalance = 0;
+        updateTokenUI();
+        if (!initData) {
+          openAuthGateModal(false);
+        } else {
+          closeDialog(dom.authGateDialog);
+          refreshServerBalance();
+        }
+        showToast('Sovereign identity cleared.');
+      });
+
       dom.settingsForm.addEventListener('submit', function (e) {
         e.preventDefault();
         const candidate = dom.workerUrlInput.value.trim();
@@ -2502,7 +3184,7 @@
         hideAlert();
         closeDialog(dom.settingsDialog);
         showToast('Worker endpoint saved.');
-        if (initData) {
+        if (initData || appState.accountHash) {
           refreshServerBalance();
         }
       });
@@ -2513,7 +3195,7 @@
         updateWorkerStatusUI();
         closeDialog(dom.settingsDialog);
         showToast('Worker endpoint reset.');
-        if (initData) {
+        if (initData || appState.accountHash) {
           refreshServerBalance();
         }
       });
@@ -2556,16 +3238,15 @@
       dom.downloadTxtBtn.addEventListener('click', function () {
         const report = buildFullMarkdownReport();
         const dateTag = new Date().toISOString().slice(0, 10);
-        downloadTextFile(report, 'siray-xray-' + dateTag + '.txt');
-        showToast('Report downloaded.');
+        bulletproofDownloadReport(report, 'siray-xray-' + dateTag + '.txt');
       });
 
       document.querySelectorAll('.buy-stars-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          const packageId = btn.getAttribute('data-package-id');
+          const pkgId = btn.getAttribute('data-pkg');
           const label = btn.getAttribute('data-label') || 'Token Pack';
-          if (packageId) {
-            handleStarsPurchase(packageId, label, btn);
+          if (pkgId) {
+            handleStarsPurchase(pkgId, label, btn);
           }
         });
       });
@@ -2576,6 +3257,12 @@
       appState.theme = prefs.theme;
       appState.workerUrl = prefs.workerUrl;
 
+      const savedIdentity = loadSovereignIdentity();
+      if (savedIdentity) {
+        appState.seedPhrase = savedIdentity.seedPhrase;
+        appState.accountHash = savedIdentity.accountHash;
+      }
+
       applyTheme(appState.theme);
       updateTokenUI();
       updateWorkerStatusUI();
@@ -2585,9 +3272,12 @@
       renderOutputs();
       bindEvents();
 
-      if (initData) {
-        await refreshServerBalance();
+      if (!appState.accountHash && !initData) {
+        openAuthGateModal(false);
+        return;
       }
+
+      await refreshServerBalance();
     }
 
     initApp();
