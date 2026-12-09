@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Siray — AI Website System Architecture &amp; Reverse-Engineering X-Ray</title>
+  <meta name="description" content="Siray reverse-engineers any public website into a 6-stage system architecture blueprint, ASCII topology, tech stack X-ray, and build roadmap." />
+  <meta property="og:title" content="Siray — AI Website System Architecture X-Ray" />
+  <meta property="og:description" content="Reverse-engineer any website into a 6-stage architecture blueprint, ASCII diagram, and build roadmap." />
+  <meta property="og:type" content="website" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    @layer reset, base, components, utilities;
+
+    @layer reset {
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        min-height: 100dvh;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeSpeed;
+      }
+
+      svg {
+        display: block;
+        flex-shrink: 0;
+      }
+
+      input, button, textarea, select {
+        font: inherit;
+        color: inherit;
+      }
+
+      h1, h2, h3, h4 {
+        text-wrap: balance;
+        line-height: 1.25;
+      }
+
+      p, li {
+        text-wrap: pretty;
+      }
+    }
+
+    @layer base {
+      :root,
+      [data-theme="dark"] {
+        color-scheme: dark;
+        --bg-page: #000000;
+        --bg-surface: #0A0A0A;
+        --bg-elevated: #121212;
+        --bg-inset: #050505;
+        --text-primary: #FFFFFF;
+        --text-muted: #A1A1AA;
+        --border-crisp: #27272A;
+        --border-strong: #52525B;
+        --btn-primary-bg: #FFFFFF;
+        --btn-primary-fg: #000000;
+        --btn-primary-hover: #E4E4E7;
+        --btn-ghost-hover: #18181B;
+        --badge-l1-bg: #FFFFFF;
+        --badge-l1-fg: #000000;
+        --badge-l2-bg: #18181B;
+        --badge-l2-fg: #FFFFFF;
+        --scrim: rgba(0, 0, 0, 0.82);
+        --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        --radius-none: 0px;
+        --radius-sm: 4px;
+        --radius-md: 6px;
+        --container-max: 1120px;
+        --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      [data-theme="light"] {
+        color-scheme: light;
+        --bg-page: #FFFFFF;
+        --bg-surface: #FAFAFA;
+        --bg-elevated: #F4F4F5;
+        --bg-inset: #F4F4F5;
+        --text-primary: #000000;
+        --text-muted: #52525B;
+        --border-crisp: #E4E4E7;
+        --border-strong: #A1A1AA;
+        --btn-primary-bg: #000000;
+        --btn-primary-fg: #FFFFFF;
+        --btn-primary-hover: #27272A;
+        --btn-ghost-hover: #F4F4F5;
+        --badge-l1-bg: #000000;
+        --badge-l1-fg: #FFFFFF;
+        --badge-l2-bg: #E4E4E7;
+        --badge-l2-fg: #000000;
+        --scrim: rgba(255, 255, 255, 0.82);
+      }
+
+      body {
+        font-family: var(--font-sans);
+        font-size: 1rem;
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--text-primary);
+        outline-offset: 2px;
+      }
+
+      body:has(dialog[open]) {
+        overflow: hidden;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    }
+
+    @layer components {
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 1000;
+        background-color: var(--btn-primary-bg);
+        color: var(--btn-primary-fg);
+        padding: 0.75rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .skip-link:focus {
+        left: 1rem;
+        top: 1rem;
+      }
+
+      .app-shell {
+        display: flex;
+        flex-direction: column;
+        min-height: 100dvh;
+      }
+
+      .app-main {
+        flex: 1;
+        width: 100%;
+        max-width: var(--container-max);
+        margin-inline: auto;
+        padding: 1.5rem 1rem 4rem;
+      }
+
+      @media (min-width: 768px) {
+        .app-main {
+          padding: 2.5rem 1.5rem 5rem;
+        }
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background-color: var(--bg-page);
+        border-bottom: 1px solid var(--border-crisp);
+      }
+
+      .nav-inner {
+        max-width: var(--container-max);
+        margin-inline: auto;
+        padding: 0.75rem 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      @media (min-width: 768px) {
+        .nav-inner {
+          padding: 0.875rem 1.5rem;
+        }
+      }
+
+      .brand-group {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        text-decoration: none;
+        color: var(--text-primary);
+      }
+
+      .brand-mark {
+        width: 2rem;
+        height: 2rem;
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-surface);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-sm);
+      }
+
+      .brand-name {
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-tag {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        color: var(--text-muted);
+        border: 1px solid var(--border-crisp);
+        padding: 0.125rem 0.375rem;
+        border-radius: var(--radius-sm);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .token-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        padding: 0.375rem 0.75rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-crisp);
+        border-radius: var(--radius-md);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: border-color var(--transition-fast), background-color var(--transition-fast);
+      }
+
+      .token-badge:hover {
+        border-color: var(--border-strong);
+        background-color: var(--btn-ghost-hover);
+      }
+
+      .token-badge-empty {
+        border-color: var(--text-primary);
+      }
+
+      .token-plus {
+        font-size: 0.6875rem;
+        color: var(--text-muted);
+        border-left: 1px solid var(--border-crisp);
+        padding-left: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 1rem;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-crisp);
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+      }
+
+      .btn:hover:not(:disabled) {
+        background-color: var(--btn-ghost-hover);
+        border-color: var(--border-strong);
+      }
+
+      .btn:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background-color: var(--btn-primary-bg);
+        color: var(--btn-primary-fg);
+        border-color: var(--btn-primary-bg);
+        font-weight: 600;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background-color: var(--btn-primary-hover);
+        border-color: var(--btn-primary-hover);
+        color: var(--btn-primary-fg);
+      }
+
+      .btn-icon {
+        width: 2.75rem;
+        padding: 0;
+      }
+
+      .btn-sm {
+        min-height: 2.25rem;
+        padding: 0.375rem 0.75rem;
+        font-size: 0.75rem;
+      }
+
+      .hero-section {
+        border: 1px solid var(--border-crisp);
+        background-color: var(--bg-surface);
+        border-radius: var(--radius-md);
+        padding: 1.5rem 1.25rem;
+        margin-bottom: 1.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .hero-section {
+          padding: 2.25rem 2rem;
+        }
+      }
+
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 0.625rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .hero-title {
+        font-size: clamp(1.5rem, 3vw, 2.25rem);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin-bottom: 0.625rem;
+      }
+
+      .hero-subtitle {
+        color: var(--text-muted);
+        font-size: 0.9375rem;
+        max-width: 64ch;
+        margin-bottom: 1.5rem;
+      }
+
+      .scan-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .scan-label {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+      }
+
+      .scan-input-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 640px) {
+        .scan-input-row {
+          flex-direction: row;
+          align-items: stretch;
+        }
+      }
+
+      .input-wrap {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+      }
+
+      .input-leading-icon {
+        position: absolute;
+        left: 0.875rem;
+        color: var(--text-muted);
+        pointer-events: none;
+      }
+
+      .text-input {
+        width: 100%;
+        min-height: 2.875rem;
+        padding: 0.625rem 0.875rem;
+        background-color: var(--bg-page);
+        border: 1px solid var(--border-crisp);
+        border-radius: var(--radius-md);
+        color: var(--text-primary);
+        font-family: var(--font-mono);
+        font-size: 1rem;
+        transition: border-color var(--transition-fast);
+      }
+
+      .text-input-with-icon {
+        padding-left: 2.5rem;
+      }
+
+      .text-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .text-input:focus {
+        border-color: var(--text-primary);
+        outline: none;
+      }
+
+      .form-hint {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+
+      .worker-status-pill {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+      }
+
+      .status-dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 999px;
+        border: 1px solid var(--text-primary);
+        background-color: transparent;
+      }
+
+      .status-dot-ready {
+        background-color: var(--text-primary);
+      }
+
+      .alert-banner {
+        border: 1px solid var(--text-primary);
+        background-color: var(--bg-surface);
+        border-radius: var(--radius-md);
+        padding: 1rem 1.125rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      @media (min-width: 640px) {
+        .alert-banner {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .alert-content {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        min-width: 0;
+      }
+
+      .alert-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-bottom: 0.125rem;
+      }
+
+      .alert-message {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        overflow-wrap: anywhere;
+      }
+
+      .alert-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+      }
+
+      .stepper-section {
+        margin-bottom: 1.5rem;
+      }
+
+      .section-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.875rem;
+      }
+
+      .section-title {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+      }
+
+      .stepper-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.625rem;
+      }
+
+      @media (min-width: 640px) {
+        .stepper-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .stepper-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .step-card {
+        border: 1px solid var(--border-crisp);
+        background-color: var(--bg-surface);
+        border-radius: var(--radius-md);
+        padding: 0.875rem 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        min-width: 0;
+        transition: border-color var(--transition-fast), background-color var(--transition-fast);
+      }
+
+      .step-card[data-status="scanning"] {
+        border-color: var(--text-primary);
+        background-color: var(--bg-elevated);
+      }
+
+      .step-card[data-status="completed"] {
+        border-color: var(--border-strong);
+      }
+
+      .step-card[data-status="error"] {
+        border-color: var(--text-primary);
+        border-style: dashed;
+      }
+
+      .step-label {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .step-status-pill {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        padding: 0.1875rem 0.5rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-crisp);
+        color: var(--text-muted);
+        white-space: nowrap;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+      }
+
+      .step-card[data-status="scanning"] .step-status-pill {
+        border-color: var(--text-primary);
+        color: var(--text-primary);
+      }
+
+      .step-card[data-status="completed"] .step-status-pill {
+        background-color: var(--btn-primary-bg);
+        color: var(--btn-primary-fg);
+        border-color: var(--btn-primary-bg);
+      }
+
+      .spin-icon {
+        animation: siray-spin 1s linear infinite;
+      }
+
+      @keyframes siray-spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+
+      .output-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        padding: 0.875rem 1rem;
+        border: 1px solid var(--border-crisp);
+        background-color: var(--bg-surface);
+        border-radius: var(--radius-md);
+        margin-bottom: 1.25rem;
+      }
+
+      .output-meta {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .output-meta strong {
+        color: var(--text-primary);
+      }
+
+      .output-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .empty-state {
+        border: 1px dashed var(--border-crisp);
+        background-color: var(--bg-surface);
+        border-radius: var(--radius-md);
+        padding: 3rem 1.5rem;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .empty-state-icon {
+        width: 3rem;
+        height: 3rem;
+        border: 1px solid var(--border-crisp);
+        border-radius: var(--radius-md);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+      }
+
+      .empty-state-title {
+        font-size: 1rem;
+        font-weight: 600;
+      }
+
+      .empty-state-desc {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        max-width: 52ch;
+      }
+
+      .ascii-card {
+        border: 1px solid var(--border-crisp);
+        background-color: var(--bg-surface);
+        border-radius: var(--radius-md);
+        margin-bottom: 1.25rem;
+        overflow: hidden;
+      }
+
+      .ascii-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--border-crisp);
+        background-color: var(--bg-elevated);
+      }
+
+      .ascii-title {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .ascii-viewport {
+        padding: 1.25rem;
+        background-color: var(--bg-inset);
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        line-height: 1.45;
+        color: var(--text-primary);
+        white-space: pre;
+        tab-size: 2;
+      }
+
+      .blueprint-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .blueprint-card {
+        border: 1px solid var(--border-crisp);
+        background-color: var(--bg-surface);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+      }
+
+      .blueprint-summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 1rem 1.25rem;
+        cursor: pointer;
+        user-select: none;
+        background-color: var(--bg-surface);
+        transition: background-color var(--transition-fast);
+      }
+
+      .blueprint-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .blueprint-summary:hover {
+        background-color: var(--btn-ghost-hover);
+      }
+
+      .blueprint-summary-left {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: 0;
+      }
+
+      .blueprint-step-num {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.25rem 0.5rem;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        flex-shrink: 0;
+      }
+
+      .blueprint-step-title {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .blueprint-summary-right {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-shrink: 0;
+      }
+
+      .blueprint-tokens {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .chevron-icon {
+        transition: transform var(--transition-fast);
+      }
+
+      .blueprint-card[open] .chevron-icon {
+        transform: rotate(180deg);
+      }
+
+      .blueprint-body {
+        padding: 1.25rem;
+        border-top: 1px solid var(--border-crisp);
+        font-size: 0.9375rem;
+        line-height: 1.65;
+      }
+
+      .md-prose > * + * {
+        margin-top: 0.875rem;
+      }
+
+      .md-h2 {
+        font-size: 1.125rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        padding-bottom: 0.375rem;
+        border-bottom: 1px solid var(--border-crisp);
+        margin-top: 1.25rem;
+      }
+
+      .md-h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-top: 1rem;
+      }
+
+      .md-h4 {
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+
+      .md-p {
+        max-width: 74ch;
+      }
+
+      .md-ul,
+      .md-ol {
+        padding-left: 1.375rem;
+        max-width: 74ch;
+      }
+
+      .md-li + .md-li {
+        margin-top: 0.375rem;
+      }
+
+      .md-inline-code {
+        font-family: var(--font-mono);
+        font-size: 0.8125em;
+        padding: 0.125rem 0.375rem;
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-crisp);
+        border-radius: var(--radius-sm);
+      }
+
+      .md-code-block {
+        border: 1px solid var(--border-crisp);
+        border-radius: var(--radius-md);
+        background-color: var(--bg-inset);
+        overflow: hidden;
+      }
+
+      .md-code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.375rem 0.75rem;
+        border-bottom: 1px solid var(--border-crisp);
+        background-color: var(--bg-elevated);
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+      }
+
+      .md-pre {
+        padding: 0.875rem 1rem;
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        line-height: 1.5;
+      }
+
+      .md-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--border-crisp);
+        border-radius: var(--radius-md);
+      }
+
+      .md-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+        text-align: left;
+      }
+
+      .md-table th,
+      .md-table td {
+        padding: 0.625rem 0.875rem;
+        border-bottom: 1px solid var(--border-crisp);
+        vertical-align: top;
+      }
+
+      .md-table th {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        background-color: var(--bg-elevated);
+        color: var(--text-muted);
+      }
+
+      .md-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .tier-badge {
+        display: inline-flex;
+        align-items: center;
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        padding: 0.125rem 0.45rem;
+        border-radius: var(--radius-sm);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        vertical-align: middle;
+        margin-inline: 0.125rem;
+      }
+
+      .tier-badge-l1 {
+        background-color: var(--badge-l1-bg);
+        color: var(--badge-l1-fg);
+        border: 1px solid var(--badge-l1-bg);
+      }
+
+      .tier-badge-l2 {
+        background-color: var(--badge-l2-bg);
+        color: var(--badge-l2-fg);
+        border: 1px solid var(--border-strong);
+      }
+
+      dialog.modal-dialog {
+        margin: auto;
+        width: min(100% - 2rem, 32rem);
+        max-height: 90dvh;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        padding: 0;
+        overflow: hidden;
+      }
+
+      dialog.modal-dialog::backdrop {
+        background-color: var(--scrim);
+        backdrop-filter: blur(4px);
+      }
+
+      .modal-card {
+        display: flex;
+        flex-direction: column;
+        max-height: 90dvh;
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--border-crisp);
+      }
+
+      .modal-title {
+        font-size: 1rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .modal-body {
+        padding: 1.25rem;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .modal-footer {
+        padding: 0.875rem 1.25rem;
+        border-top: 1px solid var(--border-crisp);
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+      }
+
+      .field-label {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+
+      .field-help {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      }
+
+      .package-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .package-card {
+        border: 1px solid var(--border-crisp);
+        background-color: var(--bg-page);
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .package-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+      }
+
+      .package-tokens {
+        font-family: var(--font-mono);
+        font-size: 1rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .package-sub {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      }
+
+      .tma-note {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        border: 1px solid var(--border-crisp);
+        background-color: var(--bg-page);
+        padding: 0.75rem;
+        border-radius: var(--radius-sm);
+      }
+
+      .toast-region {
+        position: fixed;
+        bottom: 1rem;
+        right: 1rem;
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        max-width: min(100vw - 2rem, 22rem);
+        pointer-events: none;
+      }
+
+      .toast-item {
+        pointer-events: auto;
+        border: 1px solid var(--text-primary);
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        border-radius: var(--radius-md);
+        padding: 0.75rem 1rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .site-footer {
+        border-top: 1px solid var(--border-crisp);
+        background-color: var(--bg-page);
+        padding: 1.25rem 1rem;
+      }
+
+      .footer-inner {
+        max-width: var(--container-max);
+        margin-inline: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+    }
+
+    @layer utilities {
+      .hidden {
+        display: none !important;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="nav-inner">
+        <a href="#" class="brand-group" aria-label="Siray Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+              <path d="M2 17l10 5 10-5"></path>
+              <path d="M2 12l10 5 10-5"></path>
+            </svg>
+          </span>
+          <span class="brand-name">SIRAY</span>
+          <span class="brand-tag">X-Ray v1</span>
+        </a>
+
+        <nav class="nav-actions" aria-label="Primary Controls">
+          <button type="button" id="token-meter-btn" class="token-badge" aria-label="Token balance and top-up options">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v10"></path>
+              <path d="M15 9.5c0-1.1-1.34-2-3-2s-3 .9-3 2 1.34 2 3 2 3 .9 3 2-1.34 2-3 2-3-.9-3-2"></path>
+            </svg>
+            <span id="token-meter-text">Tokens: 4,000 / 4,000</span>
+            <span class="token-plus">Get More</span>
+          </button>
+
+          <button type="button" id="open-settings-btn" class="btn btn-icon" aria-label="Configure Cloudflare Worker URL">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+
+          <button type="button" id="theme-toggle-btn" class="btn btn-icon" aria-label="Switch to light mode" aria-pressed="false">
+            <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <svg id="theme-icon-moon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="app-main">
+      <section class="hero-section" aria-labelledby="hero-heading">
+        <div class="eyebrow">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+          <span>AI System Architecture Reverse-Engineering</span>
+        </div>
+        <h1 id="hero-heading" class="hero-title">Website Architecture X-Ray</h1>
+        <p class="hero-subtitle">
+          Enter any public URL to execute a 6-stage sequential architecture decomposition: ASCII topology, frontend &amp; backend X-ray, storage engine, free-tier VPS hacks, and master build roadmap.
+        </p>
+
+        <form id="scan-form" class="scan-form" novalidate>
+          <label for="target-url-input" class="scan-label">Target Website URL (http:// or https://)</label>
+          <div class="scan-input-row">
+            <div class="input-wrap">
+              <span class="input-leading-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+              </span>
+              <input
+                type="url"
+                id="target-url-input"
+                name="targetUrl"
+                class="text-input text-input-with-icon"
+                placeholder="https://example.com"
+                autocomplete="url"
+                inputmode="url"
+                required
+              />
+            </div>
+
+            <button type="submit" id="run-scan-btn" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              <span id="run-scan-btn-text">Run Deep X-Ray</span>
+            </button>
+
+            <button type="button" id="abort-scan-btn" class="btn hidden">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="6" y="6" width="12" height="12"></rect>
+              </svg>
+              <span>Stop</span>
+            </button>
+          </div>
+
+          <div class="form-hint">
+            <span>Sequential 6-step POST pipeline to Cloudflare Worker.</span>
+            <span class="worker-status-pill" id="worker-status-pill">
+              <span class="status-dot" id="worker-status-dot" aria-hidden="true"></span>
+              <span id="worker-status-text">Worker: Not Configured</span>
+            </span>
+          </div>
+        </form>
+      </section>
+
+      <div id="alert-banner" class="alert-banner hidden" role="alert" aria-live="assertive">
+        <div class="alert-content">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <div>
+            <div id="alert-title" class="alert-title">Notice</div>
+            <div id="alert-message" class="alert-message"></div>
+          </div>
+        </div>
+        <div class="alert-actions">
+          <button type="button" id="alert-action-btn" class="btn btn-sm hidden">Action</button>
+          <button type="button" id="alert-demo-btn" class="btn btn-sm btn-primary hidden">Load Demo X-Ray</button>
+          <button type="button" id="alert-dismiss-btn" class="btn btn-sm" aria-label="Dismiss alert">Dismiss</button>
+        </div>
+      </div>
+
+      <section class="stepper-section" aria-labelledby="stepper-heading">
+        <div class="section-header-row">
+          <h2 id="stepper-heading" class="section-title">Pipeline Execution Stages (01–06)</h2>
+          <span id="pipeline-summary-status" class="section-title" aria-live="polite">Idle</span>
+        </div>
+        <div id="stepper-grid" class="stepper-grid"></div>
+      </section>
+
+      <div id="output-toolbar" class="output-toolbar hidden">
+        <div class="output-meta">
+          Target: <strong id="output-target-url">—</strong> &middot;
+          Tokens Used: <strong id="output-tokens-total">0</strong>
+        </div>
+        <div class="output-actions">
+          <button type="button" id="copy-full-md-btn" class="btn btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copy Full Blueprint (.md)</span>
+          </button>
+          <button type="button" id="download-txt-btn" class="btn btn-sm btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Download Report (.txt)</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="empty-state" class="empty-state" aria-labelledby="empty-heading">
+        <div class="empty-state-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+        </div>
+        <h2 id="empty-heading" class="empty-state-title">No Active Architecture Scan</h2>
+        <p class="empty-state-desc">
+          Enter a target URL above and click Run Deep X-Ray to stream the 6-part reverse-engineering blueprint, or preview a sample scan below.
+        </p>
+        <button type="button" id="empty-demo-btn" class="btn btn-sm">Run Sample Blueprint Demo</button>
+      </section>
+
+      <section id="ascii-section" class="ascii-card hidden" aria-labelledby="ascii-heading">
+        <div class="ascii-header">
+          <h2 id="ascii-heading" class="ascii-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 17 10 11 4 5"></polyline>
+              <line x1="12" y1="19" x2="20" y2="19"></line>
+            </svg>
+            <span>01. ASCII System Architecture</span>
+          </h2>
+          <button type="button" id="copy-ascii-btn" class="btn btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copy ASCII</span>
+          </button>
+        </div>
+        <pre id="ascii-viewport" class="ascii-viewport" tabindex="0" aria-label="ASCII System Architecture Diagram"></pre>
+      </section>
+
+      <section id="blueprint-section" class="hidden" aria-labelledby="blueprint-heading">
+        <h2 id="blueprint-heading" class="sr-only">Detailed Architecture Blueprint Stages 2 through 6</h2>
+        <div id="blueprint-stack" class="blueprint-stack"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>SIRAY ARCHITECTURE X-RAY &middot; STATIC ZERO-BUILD</span>
+        <span>LOCAL TOKEN LEDGER &middot; TELEGRAM MINI APP READY</span>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="settings-dialog" class="modal-dialog" aria-labelledby="settings-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settings-modal-title" class="modal-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+            <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+            <line x1="6" y1="6" x2="6.01" y2="6"></line>
+            <line x1="6" y1="18" x2="6.01" y2="18"></line>
+          </svg>
+          <span>Cloudflare Worker Settings</span>
+        </h2>
+        <button type="button" class="btn btn-icon btn-sm" data-close-dialog="settings-dialog" aria-label="Close settings modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="settings-form">
+        <div class="modal-body">
+          <div class="field-group">
+            <label for="worker-url-input" class="field-label">Cloudflare Worker Endpoint URL</label>
+            <input
+              type="url"
+              id="worker-url-input"
+              class="text-input"
+              placeholder="[suspicious link removed]"
+              required
+            />
+            <p class="field-help">
+              Receives 6 sequential POST requests with JSON payload <code>{"url": targetUrl, "step": 1..6}</code> and expects <code>{"result": "...", "tokensUsed": 600}</code>.
+            </p>
+          </div>
+          <div id="settings-error" class="field-help hidden" role="alert"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="reset-worker-btn" class="btn btn-sm">Reset Default</button>
+          <button type="button" class="btn btn-sm" data-close-dialog="settings-dialog">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-primary">Save Endpoint</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="topup-dialog" class="modal-dialog" aria-labelledby="topup-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="topup-modal-title" class="modal-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span>Top Up X-Ray Tokens</span>
+        </h2>
+        <button type="button" class="btn btn-icon btn-sm" data-close-dialog="topup-dialog" aria-label="Close top-up modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="field-help">
+          Current Balance: <strong id="modal-token-balance">4,000</strong> tokens. Select a Telegram Stars (XTR) package to continue running deep architecture scans.
+        </p>
+
+        <div id="package-list" class="package-list">
+          <div class="package-card">
+            <div class="package-info">
+              <span class="package-tokens">+10,000 Tokens</span>
+              <span class="package-sub">Approx. 3 full 6-step X-Ray scans</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary buy-stars-btn" data-stars="50" data-tokens="10000" data-label="Starter Pack">
+              50 Stars (XTR)
+            </button>
+          </div>
+
+          <div class="package-card">
+            <div class="package-info">
+              <span class="package-tokens">+25,000 Tokens</span>
+              <span class="package-sub">Approx. 8 full 6-step X-Ray scans</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary buy-stars-btn" data-stars="100" data-tokens="25000" data-label="Architect Pack">
+              100 Stars (XTR)
+            </button>
+          </div>
+
+          <div class="package-card">
+            <div class="package-info">
+              <span class="package-tokens">+75,000 Tokens</span>
+              <span class="package-sub">Approx. 25 full 6-step X-Ray scans</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary buy-stars-btn" data-stars="250" data-tokens="75000" data-label="Principal Pack">
+              250 Stars (XTR)
+            </button>
+          </div>
+        </div>
+
+        <div id="tma-environment-note" class="tma-note">
+          Environment: Checking Telegram WebApp SDK...
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="demo-topup-btn" class="btn btn-sm">Demo Top-Up (+4,000 Tokens)</button>
+        <button type="button" class="btn btn-sm" data-close-dialog="topup-dialog">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module">
+    'use strict';
+
+    const WORKER_URL = 'https://siray-api.rh22042010.workers.dev';
+
+    const CONFIG = {
+      STORAGE_KEY: 'siray_xray_ledger_v1',
+      SCHEMA_VERSION: 1,
+      INITIAL_FREE_TOKENS: 4000,
+      REQUEST_TIMEOUT_MS: 45000,
+      DEFAULT_WORKER_URL: WORKER_URL,
+      STEPS: [
+        { step: 1, code: '01', title: 'ASCII System Architecture' },
+        { step: 2, code: '02', title: 'Frontend & Language X-Ray' },
+        { step: 3, code: '03', title: 'Backend & Business Logic' },
+        { step: 4, code: '04', title: 'Database & Storage Engine' },
+        { step: 5, code: '05', title: 'Hardware, VPS & Free-Tier Hacks' },
+        { step: 6, code: '06', title: 'Master Build Roadmap' }
+      ]
+    };
+
+    const appState = {
+      theme: 'dark',
+      workerUrl: CONFIG.DEFAULT_WORKER_URL,
+      tokensBalance: CONFIG.INITIAL_FREE_TOKENS,
+      tokensCapacity: CONFIG.INITIAL_FREE_TOKENS,
+      isScanning: false,
+      abortController: null,
+      currentTargetUrl: '',
+      stepStatuses: {},
+      stepResults: {},
+      stepTokens: {}
+    };
+
+    const dom = {
+      html: document.documentElement,
+      tokenMeterBtn: document.querySelector('#token-meter-btn'),
+      tokenMeterText: document.querySelector('#token-meter-text'),
+      openSettingsBtn: document.querySelector('#open-settings-btn'),
+      themeToggleBtn: document.querySelector('#theme-toggle-btn'),
+      themeIconSun: document.querySelector('#theme-icon-sun'),
+      themeIconMoon: document.querySelector('#theme-icon-moon'),
+      scanForm: document.querySelector('#scan-form'),
+      targetUrlInput: document.querySelector('#target-url-input'),
+      runScanBtn: document.querySelector('#run-scan-btn'),
+      runScanBtnText: document.querySelector('#run-scan-btn-text'),
+      abortScanBtn: document.querySelector('#abort-scan-btn'),
+      workerStatusDot: document.querySelector('#worker-status-dot'),
+      workerStatusText: document.querySelector('#worker-status-text'),
+      alertBanner: document.querySelector('#alert-banner'),
+      alertTitle: document.querySelector('#alert-title'),
+      alertMessage: document.querySelector('#alert-message'),
+      alertActionBtn: document.querySelector('#alert-action-btn'),
+      alertDemoBtn: document.querySelector('#alert-demo-btn'),
+      alertDismissBtn: document.querySelector('#alert-dismiss-btn'),
+      stepperGrid: document.querySelector('#stepper-grid'),
+      pipelineSummaryStatus: document.querySelector('#pipeline-summary-status'),
+      outputToolbar: document.querySelector('#output-toolbar'),
+      outputTargetUrl: document.querySelector('#output-target-url'),
+      outputTokensTotal: document.querySelector('#output-tokens-total'),
+      copyFullMdBtn: document.querySelector('#copy-full-md-btn'),
+      downloadTxtBtn: document.querySelector('#download-txt-btn'),
+      emptyState: document.querySelector('#empty-state'),
+      emptyDemoBtn: document.querySelector('#empty-demo-btn'),
+      asciiSection: document.querySelector('#ascii-section'),
+      asciiViewport: document.querySelector('#ascii-viewport'),
+      copyAsciiBtn: document.querySelector('#copy-ascii-btn'),
+      blueprintSection: document.querySelector('#blueprint-section'),
+      blueprintStack: document.querySelector('#blueprint-stack'),
+      settingsDialog: document.querySelector('#settings-dialog'),
+      settingsForm: document.querySelector('#settings-form'),
+      workerUrlInput: document.querySelector('#worker-url-input'),
+      settingsError: document.querySelector('#settings-error'),
+      resetWorkerBtn: document.querySelector('#reset-worker-btn'),
+      topupDialog: document.querySelector('#topup-dialog'),
+      modalTokenBalance: document.querySelector('#modal-token-balance'),
+      tmaEnvironmentNote: document.querySelector('#tma-environment-note'),
+      demoTopupBtn: document.querySelector('#demo-topup-btn'),
+      toastRegion: document.querySelector('#toast-region')
+    };
+
+    function getDefaultPersistedState() {
+      return {
+        version: CONFIG.SCHEMA_VERSION,
+        theme: 'dark',
+        workerUrl: CONFIG.DEFAULT_WORKER_URL,
+        tokensBalance: CONFIG.INITIAL_FREE_TOKENS,
+        tokensCapacity: CONFIG.INITIAL_FREE_TOKENS
+      };
+    }
+
+    function loadPersistedState() {
+      try {
+        const raw = window.localStorage.getItem(CONFIG.STORAGE_KEY);
+        if (!raw) return getDefaultPersistedState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          return getDefaultPersistedState();
+        }
+        const defaults = getDefaultPersistedState();
+        const balance = Number.isFinite(parsed.tokensBalance) && parsed.tokensBalance >= 0
+          ? Math.floor(parsed.tokensBalance)
+          : defaults.tokensBalance;
+        const capacity = Number.isFinite(parsed.tokensCapacity) && parsed.tokensCapacity >= balance
+          ? Math.floor(parsed.tokensCapacity)
+          : Math.max(defaults.tokensCapacity, balance);
+
+        return {
+          version: CONFIG.SCHEMA_VERSION,
+          theme: parsed.theme === 'light' ? 'light' : 'dark',
+          workerUrl: typeof parsed.workerUrl === 'string' && parsed.workerUrl.trim() !== ''
+            ? parsed.workerUrl.trim()
+            : defaults.workerUrl,
+          tokensBalance: balance,
+          tokensCapacity: capacity
+        };
+      } catch (err) {
+        return getDefaultPersistedState();
+      }
+    }
+
+    function savePersistedState() {
+      try {
+        const payload = {
+          version: CONFIG.SCHEMA_VERSION,
+          theme: appState.theme,
+          workerUrl: appState.workerUrl,
+          tokensBalance: appState.tokensBalance,
+          tokensCapacity: appState.tokensCapacity
+        };
+        window.localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(payload));
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function formatNumber(num) {
+      return new Intl.NumberFormat('en-US').format(Math.max(0, Math.floor(num)));
+    }
+
+    function isValidHttpUrl(value) {
+      if (typeof value !== 'string') return false;
+      const trimmed = value.trim();
+      if (trimmed === '' || trimmed === 'YOUR_CLOUDFLARE_WORKER_URL') return false;
+      try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function isWorkerConfigured() {
+      return isValidHttpUrl(appState.workerUrl);
+    }
+
+    function showToast(message) {
+      const item = document.createElement('div');
+      item.className = 'toast-item';
+      item.textContent = message;
+      dom.toastRegion.appendChild(item);
+      window.setTimeout(function () {
+        if (item.parentNode) {
+          item.parentNode.removeChild(item);
+        }
+      }, 3200);
+    }
+
+    function applyTheme(theme) {
+      appState.theme = theme === 'light' ? 'light' : 'dark';
+      dom.html.setAttribute('data-theme', appState.theme);
+      const isLight = appState.theme === 'light';
+      dom.themeToggleBtn.setAttribute('aria-pressed', String(isLight));
+      dom.themeToggleBtn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+      dom.themeIconSun.classList.toggle('hidden', isLight);
+      dom.themeIconMoon.classList.toggle('hidden', !isLight);
+    }
+
+    function updateTokenUI() {
+      const balStr = formatNumber(appState.tokensBalance);
+      const capStr = formatNumber(appState.tokensCapacity);
+      dom.tokenMeterText.textContent = 'Tokens: ' + balStr + ' / ' + capStr;
+      dom.modalTokenBalance.textContent = balStr;
+      dom.tokenMeterBtn.classList.toggle('token-badge-empty', appState.tokensBalance <= 0);
+    }
+
+    function updateWorkerStatusUI() {
+      const configured = isWorkerConfigured();
+      dom.workerStatusDot.classList.toggle('status-dot-ready', configured);
+      if (configured) {
+        try {
+          const parsed = new URL(appState.workerUrl);
+          dom.workerStatusText.textContent = 'Worker: ' + parsed.host;
+        } catch (err) {
+          dom.workerStatusText.textContent = 'Worker: Configured';
+        }
+      } else {
+        dom.workerStatusText.textContent = 'Worker: Not Configured';
+      }
+    }
+
+    function showAlert(title, message, options) {
+      const opts = options || {};
+      dom.alertTitle.textContent = title;
+      dom.alertMessage.textContent = message;
+
+      if (opts.actionLabel && typeof opts.onAction === 'function') {
+        dom.alertActionBtn.textContent = opts.actionLabel;
+        dom.alertActionBtn.classList.remove('hidden');
+        dom.alertActionBtn.onclick = opts.onAction;
+      } else {
+        dom.alertActionBtn.classList.add('hidden');
+        dom.alertActionBtn.onclick = null;
+      }
+
+      dom.alertDemoBtn.classList.toggle('hidden', !opts.showDemo);
+      dom.alertBanner.classList.remove('hidden');
+    }
+
+    function hideAlert() {
+      dom.alertBanner.classList.add('hidden');
+    }
+
+    function resetScanResults() {
+      appState.stepStatuses = {};
+      appState.stepResults = {};
+      appState.stepTokens = {};
+      for (let i = 0; i < CONFIG.STEPS.length; i++) {
+        const s = CONFIG.STEPS[i].step;
+        appState.stepStatuses[s] = 'pending';
+      }
+    }
+
+    function renderStepper() {
+      dom.stepperGrid.textContent = '';
+      for (let i = 0; i < CONFIG.STEPS.length; i++) {
+        const item = CONFIG.STEPS[i];
+        const status = appState.stepStatuses[item.step] || 'pending';
+
+        const card = document.createElement('div');
+        card.className = 'step-card';
+        card.setAttribute('data-status', status);
+
+        const label = document.createElement('span');
+        label.className = 'step-label';
+        label.textContent = item.code + '. ' + item.title;
+
+        const pill = document.createElement('span');
+        pill.className = 'step-status-pill';
+
+        if (status === 'scanning') {
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('width', '12');
+          svg.setAttribute('height', '12');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('fill', 'none');
+          svg.setAttribute('stroke', 'currentColor');
+          svg.setAttribute('stroke-width', '2.5');
+          svg.setAttribute('aria-hidden', 'true');
+          svg.setAttribute('class', 'spin-icon');
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', 'M21 12a9 9 0 1 1-6.219-8.56');
+          svg.appendChild(path);
+          pill.appendChild(svg);
+          const txt = document.createElement('span');
+          txt.textContent = 'Scanning...';
+          pill.appendChild(txt);
+        } else if (status === 'completed') {
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('width', '12');
+          svg.setAttribute('height', '12');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('fill', 'none');
+          svg.setAttribute('stroke', 'currentColor');
+          svg.setAttribute('stroke-width', '2.5');
+          svg.setAttribute('aria-hidden', 'true');
+          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+          poly.setAttribute('points', '20 6 9 17 4 12');
+          svg.appendChild(poly);
+          pill.appendChild(svg);
+          const txt = document.createElement('span');
+          txt.textContent = 'Completed';
+          pill.appendChild(txt);
+        } else if (status === 'error') {
+          pill.textContent = 'Failed';
+        } else {
+          pill.textContent = 'Pending';
+        }
+
+        card.appendChild(label);
+        card.appendChild(pill);
+        dom.stepperGrid.appendChild(card);
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatInlineMarkdown(rawLine) {
+      let safe = escapeHtml(rawLine);
+
+      const inlineCodes = [];
+      safe = safe.replace(/`([^`]+)`/g, function (_, codeText) {
+        const idx = inlineCodes.length;
+        inlineCodes.push('<code class="md-inline-code">' + codeText + '</code>');
+        return '%%SIRAY_CODE_' + idx + '%%';
+      });
+
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+      safe = safe.replace(/Level 1\s*(?:\\([^)]+\\)|Free\/Open-Source|Free|OSS)/gi, function (match) {
+        return '<span class="tier-badge tier-badge-l1">' + match + '</span>';
+      });
+
+      safe = safe.replace(/Level 2\s*(?:\\([^)]+\\)|Enterprise Paid|Enterprise|Paid)/gi, function (match) {
+        return '<span class="tier-badge tier-badge-l2">' + match + '</span>';
+      });
+
+      safe = safe.replace(/%%SIRAY_CODE_(\d+)%%/g, function (_, idxStr) {
+        return inlineCodes[Number(idxStr)] || '';
+      });
+
+      return safe;
+    }
+
+    function parseMarkdownToHtml(markdownText) {
+      const lines = String(markdownText || '').replace(/\r\n/g, '\n').split('\n');
+      const output = [];
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (trimmed === '') {
+          i++;
+          continue;
+        }
+
+        if (trimmed.indexOf('```') === 0) {
+          const lang = trimmed.slice(3).trim() || 'code';
+          const codeLines = [];
+          i++;
+          while (i < lines.length && lines[i].trim().indexOf('```') !== 0) {
+            codeLines.push(lines[i]);
+            i++;
+          }
+          i++;
+          const codeBody = escapeHtml(codeLines.join('\n'));
+          output.push('<div class="md-code-block"><div class="md-code-header"><span>' + escapeHtml(lang) + '</span></div><pre class="md-pre"><code>' + codeBody + '</code></pre></div>');
+          continue;
+        }
+
+        if (trimmed.indexOf('|') === 0 && i + 1 < lines.length && /^\|?[\s:-]+\|/.test(lines[i + 1].trim())) {
+          const headerCells = trimmed.split('|').map(function (c) { return c.trim(); }).filter(function (c) { return c !== ''; });
+          i += 2;
+          const bodyRows = [];
+          while (i < lines.length && lines[i].trim().indexOf('|') === 0) {
+            const rowCells = lines[i].trim().split('|').map(function (c) { return c.trim(); }).filter(function (c) { return c !== ''; });
+            bodyRows.push(rowCells);
+            i++;
+          }
+          let tableHtml = '<div class="md-table-wrap"><table class="md-table"><thead><tr>';
+          for (let h = 0; h < headerCells.length; h++) {
+            tableHtml += '<th>' + formatInlineMarkdown(headerCells[h]) + '</th>';
+          }
+          tableHtml += '</tr></thead><tbody>';
+          for (let r = 0; r < bodyRows.length; r++) {
+            tableHtml += '<tr>';
+            for (let c = 0; c < headerCells.length; c++) {
+              const cellText = bodyRows[r][c] || '';
+              tableHtml += '<td>' + formatInlineMarkdown(cellText) + '</td>';
+            }
+            tableHtml += '</tr>';
+          }
+          tableHtml += '</tbody></table></div>';
+          output.push(tableHtml);
+          continue;
+        }
+
+        if (trimmed.indexOf('### ') === 0) {
+          output.push('<h4 class="md-h4">' + formatInlineMarkdown(trimmed.slice(4)) + '</h4>');
+          i++;
+          continue;
+        }
+        if (trimmed.indexOf('## ') === 0) {
+          output.push('<h3 class="md-h3">' + formatInlineMarkdown(trimmed.slice(3)) + '</h3>');
+          i++;
+          continue;
+        }
+        if (trimmed.indexOf('# ') === 0) {
+          output.push('<h3 class="md-h2">' + formatInlineMarkdown(trimmed.slice(2)) + '</h3>');
+          i++;
+          continue;
+        }
+
+        if (/^[-*]\s+/.test(trimmed)) {
+          const listItems = [];
+          while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+            listItems.push('<li class="md-li">' + formatInlineMarkdown(lines[i].trim().replace(/^[-*]\s+/, '')) + '</li>');
+            i++;
+          }
+          output.push('<ul class="md-ul">' + listItems.join('') + '</ul>');
+          continue;
+        }
+
+        if (/^\d+\.\s+/.test(trimmed)) {
+          const orderedItems = [];
+          while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+            orderedItems.push('<li class="md-li">' + formatInlineMarkdown(lines[i].trim().replace(/^\d+\.\s+/, '')) + '</li>');
+            i++;
+          }
+          output.push('<ol class="md-ol">' + orderedItems.join('') + '</ol>');
+          continue;
+        }
+
+        const paraLines = [trimmed];
+        i++;
+        while (
+          i < lines.length &&
+          lines[i].trim() !== '' &&
+          lines[i].trim().indexOf('#') !== 0 &&
+          lines[i].trim().indexOf('```') !== 0 &&
+          lines[i].trim().indexOf('|') !== 0 &&
+          !/^[-*]\s+/.test(lines[i].trim()) &&
+          !/^\d+\.\s+/.test(lines[i].trim())
+        ) {
+          paraLines.push(lines[i].trim());
+          i++;
+        }
+        output.push('<p class="md-p">' + formatInlineMarkdown(paraLines.join(' ')) + '</p>');
+      }
+
+      return output.join('');
+    }
+
+    function renderOutputs() {
+      const hasAnyResult = Object.keys(appState.stepResults).length > 0;
+      dom.emptyState.classList.toggle('hidden', hasAnyResult);
+      dom.outputToolbar.classList.toggle('hidden', !hasAnyResult);
+
+      if (!hasAnyResult) {
+        dom.asciiSection.classList.add('hidden');
+        dom.blueprintSection.classList.add('hidden');
+        return;
+      }
+
+      dom.outputTargetUrl.textContent = appState.currentTargetUrl || '—';
+
+      let totalTokens = 0;
+      for (let i = 0; i < CONFIG.STEPS.length; i++) {
+        const s = CONFIG.STEPS[i].step;
+        totalTokens += Number(appState.stepTokens[s] || 0);
+      }
+      dom.outputTokensTotal.textContent = formatNumber(totalTokens);
+
+      const step1Result = appState.stepResults[1];
+      if (typeof step1Result === 'string' && step1Result.trim() !== '') {
+        dom.asciiSection.classList.remove('hidden');
+        dom.asciiViewport.textContent = step1Result;
+      } else {
+        dom.asciiSection.classList.add('hidden');
+      }
+
+      dom.blueprintStack.textContent = '';
+      let hasMarkdownSteps = false;
+
+      for (let i = 1; i < CONFIG.STEPS.length; i++) {
+        const meta = CONFIG.STEPS[i];
+        const resultText = appState.stepResults[meta.step];
+        if (typeof resultText !== 'string' || resultText.trim() === '') continue;
+
+        hasMarkdownSteps = true;
+        const details = document.createElement('details');
+        details.className = 'blueprint-card';
+        details.open = true;
+
+        const summary = document.createElement('summary');
+        summary.className = 'blueprint-summary';
+
+        const left = document.createElement('div');
+        left.className = 'blueprint-summary-left';
+
+        const numBadge = document.createElement('span');
+        numBadge.className = 'blueprint-step-num';
+        numBadge.textContent = meta.code;
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'blueprint-step-title';
+        titleSpan.textContent = meta.title;
+
+        left.appendChild(numBadge);
+        left.appendChild(titleSpan);
+
+        const right = document.createElement('div');
+        right.className = 'blueprint-summary-right';
+
+        const tokSpan = document.createElement('span');
+        tokSpan.className = 'blueprint-tokens';
+        tokSpan.textContent = formatNumber(appState.stepTokens[meta.step] || 0) + ' tok';
+
+        const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        chev.setAttribute('width', '16');
+        chev.setAttribute('height', '16');
+        chev.setAttribute('viewBox', '0 0 24 24');
+        chev.setAttribute('fill', 'none');
+        chev.setAttribute('stroke', 'currentColor');
+        chev.setAttribute('stroke-width', '2');
+        chev.setAttribute('aria-hidden', 'true');
+        chev.setAttribute('class', 'chevron-icon');
+        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        poly.setAttribute('points', '6 9 12 15 18 9');
+        chev.appendChild(poly);
+
+        right.appendChild(tokSpan);
+        right.appendChild(chev);
+
+        summary.appendChild(left);
+        summary.appendChild(right);
+
+        const body = document.createElement('div');
+        body.className = 'blueprint-body md-prose';
+        body.innerHTML = parseMarkdownToHtml(resultText);
+
+        details.appendChild(summary);
+        details.appendChild(body);
+        dom.blueprintStack.appendChild(details);
+      }
+
+      dom.blueprintSection.classList.toggle('hidden', !hasMarkdownSteps);
+    }
+
+    function setScanningState(scanning) {
+      appState.isScanning = scanning;
+      dom.runScanBtn.disabled = scanning;
+      dom.targetUrlInput.disabled = scanning;
+      dom.runScanBtnText.textContent = scanning ? 'Scanning...' : 'Run Deep X-Ray';
+      dom.abortScanBtn.classList.toggle('hidden', !scanning);
+    }
+
+    function buildFullMarkdownReport() {
+      const lines = [];
+      lines.push('# SIRAY ARCHITECTURE X-RAY REPORT');
+      lines.push('');
+      lines.push('- **Target URL:** ' + (appState.currentTargetUrl || 'N/A'));
+      lines.push('- **Generated:** ' + new Date().toISOString());
+      lines.push('');
+
+      for (let i = 0; i < CONFIG.STEPS.length; i++) {
+        const meta = CONFIG.STEPS[i];
+        const content = appState.stepResults[meta.step];
+        if (!content) continue;
+        lines.push('---');
+        lines.push('');
+        lines.push('## ' + meta.code + '. ' + meta.title);
+        lines.push('');
+        if (meta.step === 1) {
+          lines.push('```text');
+          lines.push(content);
+          lines.push('```');
+        } else {
+          lines.push(content);
+        }
+        lines.push('');
+      }
+      return lines.join('\n');
+    }
+
+    async function copyToClipboard(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+      } catch (err) {
+        showToast('Clipboard permission denied.');
+      }
+    }
+
+    function downloadTextFile(content, filename) {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      window.setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 1000);
+    }
+
+    async function fetchWorkerStep(targetUrl, stepNumber, signal) {
+      const timeoutController = new AbortController();
+      const timerId = window.setTimeout(function () {
+        timeoutController.abort();
+      }, CONFIG.REQUEST_TIMEOUT_MS);
+
+      const onParentAbort = function () {
+        timeoutController.abort();
+      };
+      if (signal) {
+        signal.addEventListener('abort', onParentAbort, { once: true });
+      }
+
+      try {
+        const response = await fetch(appState.workerUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            url: targetUrl,
+            step: stepNumber
+          }),
+          signal: timeoutController.signal
+        });
+
+        if (!response.ok) {
+          throw new Error('Worker HTTP ' + response.status + ' on Step ' + stepNumber);
+        }
+
+        const data = await response.json();
+        if (!data || typeof data.result !== 'string') {
+          throw new Error('Invalid JSON payload from Worker on Step ' + stepNumber);
+        }
+
+        const tokensUsed = Number.isFinite(data.tokensUsed) && data.tokensUsed >= 0
+          ? Math.floor(data.tokensUsed)
+          : 0;
+
+        return {
+          result: data.result,
+          tokensUsed: tokensUsed
+        };
+      } finally {
+        window.clearTimeout(timerId);
+        if (signal) {
+          signal.removeEventListener('abort', onParentAbort);
+        }
+      }
+    }
+
+    async function runDeepXRay(targetUrl) {
+      hideAlert();
+
+      if (appState.tokensBalance <= 0) {
+        showAlert(
+          'Token Balance Depleted',
+          'Your token balance is 0. Top up with Telegram Stars to continue scanning.',
+          {
+            actionLabel: 'Get More Tokens',
+            onAction: function () { openDialog(dom.topupDialog); }
+          }
+        );
+        openDialog(dom.topupDialog);
+        return;
+      }
+
+      if (!isWorkerConfigured()) {
+        showAlert(
+          'Cloudflare Worker Not Configured',
+          'Set a valid Worker endpoint URL in Settings, or run the built-in Demo X-Ray to preview the interface.',
+          {
+            actionLabel: 'Configure Worker',
+            onAction: function () { openSettingsModal(); },
+            showDemo: true
+          }
+        );
+        return;
+      }
+
+      resetScanResults();
+      appState.currentTargetUrl = targetUrl;
+      appState.abortController = new AbortController();
+      setScanningState(true);
+      renderStepper();
+      renderOutputs();
+
+      try {
+        for (let i = 0; i < CONFIG.STEPS.length; i++) {
+          if (appState.abortController.signal.aborted) {
+            throw new Error('Scan aborted by user.');
+          }
+          if (appState.tokensBalance <= 0) {
+            throw new Error('Token balance reached 0 during scan. Top up to continue.');
+          }
+
+          const meta = CONFIG.STEPS[i];
+          appState.stepStatuses[meta.step] = 'scanning';
+          dom.pipelineSummaryStatus.textContent = 'Running ' + meta.code + ' / 06';
+          renderStepper();
+
+          const stepData = await fetchWorkerStep(targetUrl, meta.step, appState.abortController.signal);
+
+          appState.stepStatuses[meta.step] = 'completed';
+          appState.stepResults[meta.step] = stepData.result;
+          appState.stepTokens[meta.step] = stepData.tokensUsed;
+
+          appState.tokensBalance = Math.max(0, appState.tokensBalance - stepData.tokensUsed);
+          savePersistedState();
+          updateTokenUI();
+          renderStepper();
+          renderOutputs();
+        }
+
+        dom.pipelineSummaryStatus.textContent = 'Completed 06 / 06';
+        showToast('Deep X-Ray complete.');
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Network error during Worker request.';
+        for (let i = 0; i < CONFIG.STEPS.length; i++) {
+          const s = CONFIG.STEPS[i].step;
+          if (appState.stepStatuses[s] === 'scanning') {
+            appState.stepStatuses[s] = 'error';
+          }
+        }
+        renderStepper();
+        dom.pipelineSummaryStatus.textContent = 'Interrupted';
+        showAlert('Pipeline Error', message, {
+          actionLabel: appState.tokensBalance <= 0 ? 'Get More Tokens' : 'Worker Settings',
+          onAction: function () {
+            if (appState.tokensBalance <= 0) {
+              openDialog(dom.topupDialog);
+            } else {
+              openSettingsModal();
+            }
+          }
+        });
+      } finally {
+        setScanningState(false);
+        appState.abortController = null;
+      }
+    }
+
+    function getDemoPayload(targetUrl) {
+      const host = (function () {
+        try {
+          return new URL(targetUrl).host;
+        } catch (err) {
+          return 'example.com';
+        }
+      })();
+
+      return {
+        1: [
+          '+-----------------------------------------------------------------------+',
+          '|  CLIENT / EDGE LAYER (' + host + ')                                     |',
+          '|  [Browser / TMA] ---> [Cloudflare Edge CDN + WAF] ---> [Anycast DNS]  |',
+          '+-----------------------------------+-----------------------------------+',
+          '                                    | HTTPS / TLS 1.3',
+          '                                    v',
+          '+-----------------------------------------------------------------------+',
+          '|  APPLICATION & COMPUTE MESH                                           |',
+          '|  +-----------------------+    +------------------------------------+  |',
+          '|  |  SSR / Static Shell   |    |  API Gateway / Edge Workers        |  |',
+          '|  |  (HTML5 + Island JS)  |    |  (Auth, Rate-Limit, Validation)    |  |',
+          '|  +-----------+-----------+    +-----------------+------------------+  |',
+          '+--------------|----------------------------------|---------------------+',
+          '               |                                  |',
+          '               v                                  v',
+          '+-----------------------------+    +------------------------------------+',
+          '|  DATA & CACHE PLANE         |    |  ASYNC & MEDIA STORAGE             |',
+          '|  [PostgreSQL Primary]       |    |  [Object Storage (S3/R2)]          |',
+          '|  [Redis Ephemeral Cache]    |    |  [Webhook / Queue Worker]          |',
+          '+-----------------------------+    +------------------------------------+'
+        ].join('\n'),
+        2: '### Detected Frontend Stack\n- **Rendering Model:** Hybrid static shell with progressive hydration and `min-h-dvh` viewport locking.\n- **Styling Strategy:** Zero-runtime CSS custom properties with high-contrast monochromatic tokens.\n\n| Layer | Level 1 (Free/Open-Source) | Level 2 (Enterprise Paid) |\n| --- | --- | --- |\n| Framework | Vanilla ES2025+ / Astro | Next.js Enterprise + Vercel |\n| Icons | Inline Lucide SVGs | Custom Icon CDN |\n| Hosting | GitHub Pages / Cloudflare Pages | Multi-region Edge Cluster |',
+        3: '### Core API & Business Logic\n- **Gateway Pattern:** Stateless REST/JSON endpoints behind edge rate-limiting.\n- **Auth Boundary:** Short-lived signed tokens verified at the edge before hitting core services.\n\n```json\n{\n  "url": "https://' + host + '",\n  "step": 3,\n  "pattern": "Stateless Edge Gateway"\n}\n```',
+        4: '### Persistence & Caching Topology\n1. **Primary Store:** Level 1 (Free/Open-Source) PostgreSQL via Supabase or Neon free tier.\n2. **Session & Rate Cache:** Level 1 (Free/Open-Source) Upstash Redis or Cloudflare KV.\n3. **Enterprise Scale:** Level 2 (Enterprise Paid) Managed multi-region Postgres with read replicas.',
+        5: '### Zero-Cost & Low-Cost Deployment Hacks\n- **Static Frontend:** Host `index.html` on **GitHub Pages** for $0/month with automatic TLS.\n- **API Proxy:** Route LLM and scraping calls through **Cloudflare Workers** (100,000 free requests/day).\n- **Storage:** Use **Cloudflare R2** (10 GB free, zero egress fees) for report archives.',
+        6: '### 4-Phase Execution Plan\n1. **Phase 1 — Edge & DNS:** Provision Cloudflare DNS, TLS strict mode, and Worker route.\n2. **Phase 2 — Core API:** Implement 6-step prompt chain with token accounting and CORS headers.\n3. **Phase 3 — Database:** Configure relational schema with indexed foreign keys and TTL cache.\n4. **Phase 4 — Launch & QA:** Run WCAG 2.2 AA contrast audit, Lighthouse check, and deploy.'
+      };
+    }
+
+    async function runDemoSimulation() {
+      hideAlert();
+      const inputVal = dom.targetUrlInput.value.trim();
+      const demoUrl = isValidHttpUrl(inputVal) ? inputVal : 'https://linear.app';
+      if (!isValidHttpUrl(inputVal)) {
+        dom.targetUrlInput.value = demoUrl;
+      }
+
+      if (appState.tokensBalance <= 0) {
+        openDialog(dom.topupDialog);
+        return;
+      }
+
+      resetScanResults();
+      appState.currentTargetUrl = demoUrl;
+      appState.abortController = new AbortController();
+      setScanningState(true);
+      renderStepper();
+      renderOutputs();
+
+      const demoData = getDemoPayload(demoUrl);
+
+      try {
+        for (let i = 0; i < CONFIG.STEPS.length; i++) {
+          if (appState.abortController.signal.aborted) {
+            throw new Error('Demo scan stopped.');
+          }
+          const meta = CONFIG.STEPS[i];
+          appState.stepStatuses[meta.step] = 'scanning';
+          dom.pipelineSummaryStatus.textContent = 'Demo ' + meta.code + ' / 06';
+          renderStepper();
+
+          await new Promise(function (resolve) {
+            window.setTimeout(resolve, 350);
+          });
+
+          const stepCost = 450;
+          appState.stepStatuses[meta.step] = 'completed';
+          appState.stepResults[meta.step] = demoData[meta.step];
+          appState.stepTokens[meta.step] = stepCost;
+          appState.tokensBalance = Math.max(0, appState.tokensBalance - stepCost);
+          savePersistedState();
+          updateTokenUI();
+          renderStepper();
+          renderOutputs();
+        }
+        dom.pipelineSummaryStatus.textContent = 'Completed 06 / 06 (Demo)';
+        showToast('Demo X-Ray complete.');
+      } catch (err) {
+        dom.pipelineSummaryStatus.textContent = 'Stopped';
+      } finally {
+        setScanningState(false);
+        appState.abortController = null;
+      }
+    }
+
+    function openDialog(dialogEl) {
+      if (!dialogEl.open) {
+        dialogEl.showModal();
+      }
+    }
+
+    function closeDialog(dialogEl) {
+      if (dialogEl.open) {
+        dialogEl.close();
+      }
+    }
+
+    function openSettingsModal() {
+      dom.workerUrlInput.value = appState.workerUrl === CONFIG.DEFAULT_WORKER_URL ? '' : appState.workerUrl;
+      dom.settingsError.classList.add('hidden');
+      dom.settingsError.textContent = '';
+      openDialog(dom.settingsDialog);
+    }
+
+    function initTelegramWebApp() {
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg && typeof tg.initData === 'string' && tg.initData !== '') {
+        tg.ready();
+        if (typeof tg.expand === 'function') {
+          tg.expand();
+        }
+        dom.tmaEnvironmentNote.textContent = 'Telegram Mini App detected. Stars (XTR) invoice trigger is active.';
+        return tg;
+      }
+      dom.tmaEnvironmentNote.textContent = 'Standard browser mode detected. Use Stars buttons to preview TMA trigger or Demo Top-Up below.';
+      return null;
+    }
+
+    function handleStarsPurchase(stars, tokens, label, tg) {
+      if (tg && typeof tg.showConfirm === 'function') {
+        tg.showConfirm(
+          'Purchase ' + formatNumber(tokens) + ' Tokens (' + label + ') for ' + stars + ' Telegram Stars?',
+          function (confirmed) {
+            if (confirmed) {
+              creditTokens(tokens, 'Credited +' + formatNumber(tokens) + ' tokens (' + stars + ' XTR)');
+              closeDialog(dom.topupDialog);
+            }
+          }
+        );
+        return;
+      }
+      creditTokens(tokens, 'Simulated +' + formatNumber(tokens) + ' tokens (' + stars + ' Stars XTR)');
+      closeDialog(dom.topupDialog);
+    }
+
+    function creditTokens(amount, toastMessage) {
+      appState.tokensBalance += amount;
+      appState.tokensCapacity = Math.max(appState.tokensCapacity, appState.tokensBalance);
+      savePersistedState();
+      updateTokenUI();
+      hideAlert();
+      showToast(toastMessage);
+    }
+
+    function bindEvents(tg) {
+      dom.themeToggleBtn.addEventListener('click', function () {
+        const nextTheme = appState.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(nextTheme);
+        savePersistedState();
+      });
+
+      dom.openSettingsBtn.addEventListener('click', openSettingsModal);
+      dom.tokenMeterBtn.addEventListener('click', function () {
+        openDialog(dom.topupDialog);
+      });
+
+      document.querySelectorAll('[data-close-dialog]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const targetId = btn.getAttribute('data-close-dialog');
+          const dlg = document.querySelector('#' + targetId);
+          if (dlg) closeDialog(dlg);
+        });
+      });
+
+      [dom.settingsDialog, dom.topupDialog].forEach(function (dlg) {
+        dlg.addEventListener('click', function (e) {
+          if (e.target === dlg) {
+            closeDialog(dlg);
+          }
+        });
+      });
+
+      dom.settingsForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const candidate = dom.workerUrlInput.value.trim();
+        if (!isValidHttpUrl(candidate)) {
+          dom.settingsError.textContent = 'Enter a valid http:// or https:// Cloudflare Worker URL.';
+          dom.settingsError.classList.remove('hidden');
+          return;
+        }
+        appState.workerUrl = candidate;
+        savePersistedState();
+        updateWorkerStatusUI();
+        hideAlert();
+        closeDialog(dom.settingsDialog);
+        showToast('Worker endpoint saved.');
+      });
+
+      dom.resetWorkerBtn.addEventListener('click', function () {
+        appState.workerUrl = CONFIG.DEFAULT_WORKER_URL;
+        savePersistedState();
+        updateWorkerStatusUI();
+        closeDialog(dom.settingsDialog);
+        showToast('Worker endpoint reset.');
+      });
+
+      dom.scanForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (appState.isScanning) return;
+        const urlVal = dom.targetUrlInput.value.trim();
+        if (!isValidHttpUrl(urlVal)) {
+          showAlert('Invalid Target URL', 'Please enter a valid URL starting with http:// or https://.');
+          dom.targetUrlInput.focus();
+          return;
+        }
+        runDeepXRay(urlVal);
+      });
+
+      dom.abortScanBtn.addEventListener('click', function () {
+        if (appState.abortController) {
+          appState.abortController.abort();
+        }
+      });
+
+      dom.alertDismissBtn.addEventListener('click', hideAlert);
+      dom.alertDemoBtn.addEventListener('click', runDemoSimulation);
+      dom.emptyDemoBtn.addEventListener('click', runDemoSimulation);
+
+      dom.copyAsciiBtn.addEventListener('click', function () {
+        const text = appState.stepResults[1] || '';
+        if (text) copyToClipboard(text, 'ASCII diagram copied.');
+      });
+
+      dom.copyFullMdBtn.addEventListener('click', function () {
+        const md = buildFullMarkdownReport();
+        copyToClipboard(md, 'Full Markdown blueprint copied.');
+      });
+
+      dom.downloadTxtBtn.addEventListener('click', function () {
+        const report = buildFullMarkdownReport();
+        const dateTag = new Date().toISOString().slice(0, 10);
+        downloadTextFile(report, 'siray-xray-' + dateTag + '.txt');
+        showToast('Report downloaded.');
+      });
+
+      document.querySelectorAll('.buy-stars-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const stars = Number(btn.getAttribute('data-stars'));
+          const tokens = Number(btn.getAttribute('data-tokens'));
+          const label = btn.getAttribute('data-label') || 'Token Pack';
+          handleStarsPurchase(stars, tokens, label, tg);
+        });
+      });
+
+      dom.demoTopupBtn.addEventListener('click', function () {
+        creditTokens(4000, 'Added +4,000 demo tokens.');
+        closeDialog(dom.topupDialog);
+      });
+    }
+
+    function initApp() {
+      const persisted = loadPersistedState();
+      appState.theme = persisted.theme;
+      appState.workerUrl = persisted.workerUrl;
+      appState.tokensBalance = persisted.tokensBalance;
+      appState.tokensCapacity = persisted.tokensCapacity;
+
+      applyTheme(appState.theme);
+      updateTokenUI();
+      updateWorkerStatusUI();
+      resetScanResults();
+      renderStepper();
+      renderOutputs();
+
+      const tg = initTelegramWebApp();
+      bindEvents(tg);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
