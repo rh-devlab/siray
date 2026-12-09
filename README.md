@@ -47,7 +47,7 @@
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com
+   git clone https://github.com/rh-devlab/siray.git
    cd siray
    ```
 2. Deploy your own Cloudflare Worker handling the following `POST` actions: `balance`, `create_invoice`, `create_browser_order`, and `analyze` (steps 1–6).
