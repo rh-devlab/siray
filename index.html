@@ -279,20 +279,6 @@
         letter-spacing: 0.04em;
       }
 
-      .tma-banner {
-        border: 1px solid var(--border-strong);
-        background-color: var(--bg-surface);
-        border-radius: var(--radius-md);
-        padding: 0.875rem 1.125rem;
-        margin-bottom: 1.25rem;
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        font-family: var(--font-mono);
-        font-size: 0.8125rem;
-        color: var(--text-primary);
-      }
-
       .btn {
         display: inline-flex;
         align-items: center;
@@ -536,33 +522,177 @@
       }
 
       .form-hint {
-        font-size: 0.8125rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
         color: var(--text-muted);
+        border-left: 2px solid var(--border-strong);
+        padding-left: 0.75rem;
+        line-height: 1.5;
+      }
+
+      .vault-section {
+        border: 1px solid var(--border-crisp);
+        background-color: var(--bg-surface);
+        border-radius: var(--radius-md);
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+      }
+
+      @media (min-width: 768px) {
+        .vault-section {
+          padding: 1.5rem 2rem;
+        }
+      }
+
+      .vault-header {
         display: flex;
-        flex-wrap: wrap;
-        align-items: center;
+        align-items: flex-start;
         justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+      }
+
+      .vault-title-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .vault-title {
+        font-size: 1.0625rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        display: inline-flex;
+        align-items: center;
         gap: 0.5rem;
       }
 
-      .worker-status-pill {
+      .vault-subtitle {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      }
+
+      .vault-count-pill {
         font-family: var(--font-mono);
         font-size: 0.75rem;
-        display: inline-flex;
+        padding: 0.25rem 0.625rem;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-page);
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+
+      .vault-search-row {
+        margin-bottom: 1rem;
+      }
+
+      .vault-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        max-height: 24rem;
+        overflow-y: auto;
+        padding-right: 0.125rem;
+      }
+
+      .vault-card {
+        border: 1px solid var(--border-crisp);
+        background-color: var(--bg-page);
+        border-radius: var(--radius-md);
+        padding: 0.875rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        transition: border-color var(--transition-fast);
+      }
+
+      .vault-card:hover {
+        border-color: var(--border-strong);
+      }
+
+      @media (min-width: 768px) {
+        .vault-card {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .vault-item-main {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+      }
+
+      .vault-item-top {
+        display: flex;
         align-items: center;
-        gap: 0.375rem;
+        gap: 0.5rem;
+        flex-wrap: wrap;
       }
 
-      .status-dot {
-        width: 0.5rem;
-        height: 0.5rem;
-        border-radius: 999px;
-        border: 1px solid var(--text-primary);
-        background-color: transparent;
+      .vault-domain {
+        font-family: var(--font-mono);
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--text-primary);
       }
 
-      .status-dot-ready {
-        background-color: var(--text-primary);
+      .vault-fresh-badge {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        padding: 0.125rem 0.45rem;
+        border-radius: var(--radius-sm);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .vault-fresh-badge-fresh {
+        background-color: var(--btn-primary-bg);
+        color: var(--btn-primary-fg);
+        border: 1px solid var(--btn-primary-bg);
+      }
+
+      .vault-fresh-badge-stale {
+        background-color: var(--bg-elevated);
+        color: var(--text-muted);
+        border: 1px solid var(--border-strong);
+      }
+
+      .vault-date {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .vault-url {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        overflow-wrap: anywhere;
+      }
+
+      .vault-item-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+      }
+
+      .vault-empty {
+        border: 1px dashed var(--border-crisp);
+        background-color: var(--bg-page);
+        border-radius: var(--radius-md);
+        padding: 1.5rem 1rem;
+        text-align: center;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        color: var(--text-muted);
       }
 
       .alert-banner {
@@ -1372,7 +1502,7 @@
             <span>Identity / Lock</span>
           </button>
 
-          <button type="button" id="open-settings-btn" class="btn btn-icon" aria-label="Configure Cloudflare Worker URL">
+          <button type="button" id="open-settings-btn" class="btn btn-icon hidden" aria-label="Configure Cloudflare Worker URL">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3"></circle>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -1400,13 +1530,6 @@
     </header>
 
     <main id="main-content" class="app-main">
-      <div id="outside-telegram-banner" class="tma-banner hidden" role="status">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-        </svg>
-        <span>Browser Sovereign Mode active. Token top-ups launch via Telegram Deep-Link (@siray_xray_bot).</span>
-      </div>
-
       <section class="hero-section" aria-labelledby="hero-heading">
         <div class="eyebrow">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1474,13 +1597,49 @@
           </div>
 
           <div class="form-hint">
-            <span>Sequential 6-step POST pipeline to Cloudflare Worker.</span>
-            <span class="worker-status-pill" id="worker-status-pill">
-              <span class="status-dot" id="worker-status-dot" aria-hidden="true"></span>
-              <span id="worker-status-text">Worker: siray-api.rh22042010.workers.dev</span>
-            </span>
+            Community Transparency Note: Scanned public website architectures are automatically archived in the Public Free Vault below so future builders can access them at zero cost.
           </div>
         </form>
+      </section>
+
+      <!-- Public Free Architecture Vault (Zero-Login Search & Free Download) -->
+      <section id="vault-section" class="vault-section" aria-labelledby="vault-heading">
+        <div class="vault-header">
+          <div class="vault-title-group">
+            <h2 id="vault-heading" class="vault-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+              </svg>
+              <span>Public Free Architecture Vault</span>
+            </h2>
+            <p class="vault-subtitle">Zero-login open archive of community-scanned website blueprints. View and download at zero cost.</p>
+          </div>
+          <span id="vault-count-pill" class="vault-count-pill">Loading vault...</span>
+        </div>
+
+        <div class="vault-search-row">
+          <div class="input-wrap">
+            <span class="input-leading-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <input
+              type="search"
+              id="vault-search-input"
+              class="text-input text-input-with-icon"
+              placeholder="Search free pre-scanned architectures (e.g. airbnb, notebook, netflix)..."
+              aria-label="Search free pre-scanned architectures"
+            />
+          </div>
+        </div>
+
+        <div id="vault-list" class="vault-list" aria-live="polite">
+          <div class="vault-empty">Loading Public Free Architecture Vault...</div>
+        </div>
       </section>
 
       <div id="alert-banner" class="alert-banner hidden" role="alert" aria-live="assertive">
@@ -1511,7 +1670,7 @@
 
       <div id="output-toolbar" class="output-toolbar hidden">
         <div class="output-meta">
-          Target: <strong id="output-target-url">—</strong> &middot;
+          Target: <strong id="output-target-url">&mdash;</strong> &middot;
           Tokens Used: <strong id="output-tokens-total">0</strong>
         </div>
         <div class="output-actions">
@@ -1543,7 +1702,7 @@
         </div>
         <h2 id="empty-heading" class="empty-state-title">No Active Architecture Scan</h2>
         <p class="empty-state-desc">
-          Enter a target URL above and click Run Deep X-Ray to stream the 6-part reverse-engineering blueprint directly from the Siray Worker.
+          Enter a target URL above and click Run Deep X-Ray, or pick any pre-scanned blueprint from the Public Free Vault.
         </p>
       </section>
 
@@ -1575,8 +1734,8 @@
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <span>SIRAY ARCHITECTURE X-RAY &middot; STATIC ZERO-BUILD</span>
-        <span>ZERO-KNOWLEDGE IDENTITY &middot; HYBRID LEDGER</span>
+        <span>SIRAY ARCHITECTURE X-RAY &middot; SYSTEM BLUEPRINT ENGINE</span>
+        <span>ZERO-KNOWLEDGE SOVEREIGN LEDGER</span>
       </div>
     </footer>
   </div>
@@ -1594,7 +1753,7 @@
           </h2>
           <p class="modal-subtitle">Decentralized Zero-Knowledge Cryptographic Profile Gate for Sovereign Architecture X-Ray</p>
         </div>
-        <button type="button" id="auth-close-btn" class="btn btn-icon btn-sm hidden" aria-label="Close identity modal">
+        <button type="button" id="auth-close-btn" class="btn btn-icon btn-sm" aria-label="Close identity modal">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1651,8 +1810,8 @@
             <span>Generate New Siray Identity</span>
           </button>
         </div>
-        <div id="auth-modal-footer" class="modal-footer hidden">
-          <button type="button" id="auth-logout-btn" class="btn btn-sm">
+        <div id="auth-modal-footer" class="modal-footer">
+          <button type="button" id="auth-logout-btn" class="btn btn-sm hidden">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
               <polyline points="16 17 21 12 16 7"></polyline>
@@ -1812,7 +1971,7 @@
       IDENTITY_KEY: 'siray_sovereign_identity_v1',
       REQUEST_TIMEOUT_MS: 60000,
       DEFAULT_WORKER_URL: WORKER_URL,
-      RATE_LIMIT_STATUS_TEXT: 'Deep architecture synthesis in progress — heavy compute queue, typically takes 10–15 minutes. Keep tab open...',
+      RATE_LIMIT_STATUS_TEXT: 'Deep architecture synthesis in progress — heavy compute queue. Please keep this tab open...',
       STEPS: [
         { step: 1, code: '01', title: 'ASCII System Architecture' },
         { step: 2, code: '02', title: 'Frontend & Language X-Ray' },
@@ -1836,12 +1995,13 @@
       currentTargetUrl: '',
       stepStatuses: {},
       stepResults: {},
-      stepTokens: {}
+      stepTokens: {},
+      vaultItems: [],
+      vaultLoaded: false
     };
 
     const dom = {
       html: document.documentElement,
-      outsideTelegramBanner: document.querySelector('#outside-telegram-banner'),
       tokenMeterBtn: document.querySelector('#token-meter-btn'),
       tokenMeterText: document.querySelector('#token-meter-text'),
       buyTokensLabel: document.querySelector('#buy-tokens-label'),
@@ -1859,8 +2019,9 @@
       abortScanBtn: document.querySelector('#abort-scan-btn'),
       ownerControlsRow: document.querySelector('#owner-controls-row'),
       forceFreshCheckbox: document.querySelector('#force-fresh-checkbox'),
-      workerStatusDot: document.querySelector('#worker-status-dot'),
-      workerStatusText: document.querySelector('#worker-status-text'),
+      vaultCountPill: document.querySelector('#vault-count-pill'),
+      vaultSearchInput: document.querySelector('#vault-search-input'),
+      vaultList: document.querySelector('#vault-list'),
       alertBanner: document.querySelector('#alert-banner'),
       alertTitle: document.querySelector('#alert-title'),
       alertMessage: document.querySelector('#alert-message'),
@@ -2027,6 +2188,25 @@
       }
     }
 
+    function extractDomain(urlStr) {
+      try {
+        return new URL(urlStr).hostname.replace(/^www\./i, '');
+      } catch (err) {
+        return String(urlStr || '').trim();
+      }
+    }
+
+    function formatVaultDate(dateInput) {
+      if (!dateInput) return 'Unknown date';
+      const d = new Date(dateInput);
+      if (Number.isNaN(d.getTime())) return 'Unknown date';
+      return d.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+    }
+
     function showToast(message) {
       const item = document.createElement('div');
       item.className = 'toast-item';
@@ -2051,6 +2231,7 @@
 
     function updateTokenUI() {
       dom.ownerControlsRow.classList.toggle('hidden', !appState.isOwner);
+      dom.openSettingsBtn.classList.toggle('hidden', !appState.isOwner);
 
       if (appState.isOwner) {
         dom.tokenMeterText.textContent = 'OWNER \u00B7 UNLIMITED';
@@ -2071,21 +2252,6 @@
       dom.tokenMeterBtn.classList.toggle('token-badge-empty', appState.tokensBalance <= 0);
       dom.tokenMeterBtn.disabled = false;
       dom.tokenMeterBtn.setAttribute('aria-label', 'Token balance and top-up options');
-    }
-
-    function updateWorkerStatusUI() {
-      const valid = isValidHttpUrl(appState.workerUrl);
-      dom.workerStatusDot.classList.toggle('status-dot-ready', valid);
-      if (valid) {
-        try {
-          const parsed = new URL(appState.workerUrl);
-          dom.workerStatusText.textContent = 'Worker: ' + parsed.host;
-        } catch (err) {
-          dom.workerStatusText.textContent = 'Worker: Configured';
-        }
-      } else {
-        dom.workerStatusText.textContent = 'Worker: Invalid URL';
-      }
     }
 
     function showAlert(title, message, options) {
@@ -2436,6 +2602,221 @@
       dom.blueprintSection.classList.toggle('hidden', !hasMarkdownSteps);
     }
 
+    function renderVaultList() {
+      const query = (dom.vaultSearchInput.value || '').trim().toLowerCase();
+      const items = Array.isArray(appState.vaultItems) ? appState.vaultItems : [];
+
+      const filtered = items.filter(function (item) {
+        if (!item || typeof item.url !== 'string') return false;
+        if (!query) return true;
+        const domain = (item.domain || extractDomain(item.url)).toLowerCase();
+        return domain.indexOf(query) !== -1 || item.url.toLowerCase().indexOf(query) !== -1;
+      });
+
+      dom.vaultCountPill.textContent = formatNumber(filtered.length) + ' / ' + formatNumber(items.length) + ' Blueprints';
+      dom.vaultList.textContent = '';
+
+      if (!appState.vaultLoaded) {
+        const loadingEl = document.createElement('div');
+        loadingEl.className = 'vault-empty';
+        loadingEl.textContent = 'Loading Public Free Architecture Vault...';
+        dom.vaultList.appendChild(loadingEl);
+        return;
+      }
+
+      if (filtered.length === 0) {
+        const emptyEl = document.createElement('div');
+        emptyEl.className = 'vault-empty';
+        emptyEl.textContent = items.length === 0
+          ? 'No archived blueprints in the Public Free Vault yet. Run the first scan above!'
+          : 'No archived architectures match "' + query + '".';
+        dom.vaultList.appendChild(emptyEl);
+        return;
+      }
+
+      for (let i = 0; i < filtered.length; i++) {
+        const item = filtered[i];
+        const domain = item.domain || extractDomain(item.url);
+        const scannedAt = item.scannedAt || item.updatedAt || item.createdAt || item.timestamp;
+        const scannedTime = scannedAt ? new Date(scannedAt).getTime() : 0;
+        const isFresh = scannedTime > 0 && (Date.now() - scannedTime) <= 30 * 86400000;
+        const formattedDate = formatVaultDate(scannedAt);
+
+        const card = document.createElement('article');
+        card.className = 'vault-card';
+
+        const mainCol = document.createElement('div');
+        mainCol.className = 'vault-item-main';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'vault-item-top';
+
+        const domainEl = document.createElement('span');
+        domainEl.className = 'vault-domain';
+        domainEl.textContent = domain;
+
+        const badgeEl = document.createElement('span');
+        badgeEl.className = 'vault-fresh-badge ' + (isFresh ? 'vault-fresh-badge-fresh' : 'vault-fresh-badge-stale');
+        badgeEl.textContent = isFresh ? 'Fresh' : '30+ Days Old';
+
+        const dateEl = document.createElement('span');
+        dateEl.className = 'vault-date';
+        dateEl.textContent = formattedDate;
+
+        topRow.appendChild(domainEl);
+        topRow.appendChild(badgeEl);
+        topRow.appendChild(dateEl);
+
+        const urlEl = document.createElement('div');
+        urlEl.className = 'vault-url';
+        urlEl.textContent = item.url;
+
+        mainCol.appendChild(topRow);
+        mainCol.appendChild(urlEl);
+
+        const actionsCol = document.createElement('div');
+        actionsCol.className = 'vault-item-actions';
+
+        const viewBtn = document.createElement('button');
+        viewBtn.type = 'button';
+        viewBtn.className = 'btn btn-sm btn-primary';
+        viewBtn.textContent = 'View & Download Free';
+        viewBtn.addEventListener('click', function () {
+          handleFetchVaultReport(item.url, viewBtn);
+        });
+
+        const rescanBtn = document.createElement('button');
+        rescanBtn.type = 'button';
+        rescanBtn.className = 'btn btn-sm';
+        rescanBtn.textContent = 'Re-Scan Fresh';
+        rescanBtn.addEventListener('click', function () {
+          handleVaultRescan(item.url);
+        });
+
+        actionsCol.appendChild(viewBtn);
+        actionsCol.appendChild(rescanBtn);
+
+        card.appendChild(mainCol);
+        card.appendChild(actionsCol);
+        dom.vaultList.appendChild(card);
+      }
+    }
+
+    async function loadPublicVault() {
+      try {
+        const data = await postWorkerJson({ action: 'get_vault' }, null, { omitAuth: true });
+        let list = [];
+        if (Array.isArray(data)) {
+          list = data;
+        } else if (data && Array.isArray(data.catalog)) {
+          list = data.catalog;
+        } else if (data && Array.isArray(data.vault)) {
+          list = data.vault;
+        } else if (data && Array.isArray(data.items)) {
+          list = data.items;
+        } else if (data && Array.isArray(data.data)) {
+          list = data.data;
+        }
+        appState.vaultItems = list;
+        appState.vaultLoaded = true;
+        renderVaultList();
+      } catch (err) {
+        appState.vaultItems = [];
+        appState.vaultLoaded = true;
+        renderVaultList();
+        dom.vaultCountPill.textContent = 'Vault Unavailable';
+      }
+    }
+
+    async function handleFetchVaultReport(targetUrl, triggerBtn) {
+      if (appState.isScanning) {
+        showToast('A live scan is currently running.');
+        return;
+      }
+
+      const originalLabel = triggerBtn.textContent;
+      triggerBtn.disabled = true;
+      triggerBtn.textContent = 'Loading...';
+      hideAlert();
+
+      try {
+        const data = await postWorkerJson(
+          { action: 'fetch_vault_report', url: targetUrl },
+          null,
+          { omitAuth: true }
+        );
+
+        resetScanResults();
+        appState.currentTargetUrl = targetUrl;
+
+        const stepsPayload = (data && (data.steps || data.results || data.report)) || data;
+        let populatedCount = 0;
+
+        if (Array.isArray(stepsPayload)) {
+          for (let i = 0; i < stepsPayload.length; i++) {
+            const entry = stepsPayload[i];
+            if (!entry) continue;
+            const stepNum = Number(entry.step || (i + 1));
+            const content = entry.result || entry.content || entry.markdown || '';
+            if (stepNum >= 1 && stepNum <= 6 && typeof content === 'string' && content.trim() !== '') {
+              appState.stepStatuses[stepNum] = 'completed';
+              appState.stepResults[stepNum] = content;
+              appState.stepTokens[stepNum] = Number.isFinite(entry.tokensUsed) ? Math.floor(entry.tokensUsed) : 0;
+              populatedCount++;
+            }
+          }
+        } else if (stepsPayload && typeof stepsPayload === 'object') {
+          for (let s = 1; s <= 6; s++) {
+            const val = stepsPayload[s] !== undefined ? stepsPayload[s] : stepsPayload[String(s)];
+            if (typeof val === 'string' && val.trim() !== '') {
+              appState.stepStatuses[s] = 'completed';
+              appState.stepResults[s] = val;
+              appState.stepTokens[s] = 0;
+              populatedCount++;
+            } else if (val && typeof val === 'object' && typeof val.result === 'string' && val.result.trim() !== '') {
+              appState.stepStatuses[s] = 'completed';
+              appState.stepResults[s] = val.result;
+              appState.stepTokens[s] = Number.isFinite(val.tokensUsed) ? Math.floor(val.tokensUsed) : 0;
+              populatedCount++;
+            }
+          }
+        }
+
+        if (populatedCount === 0) {
+          throw new Error('Vault report returned empty blueprint data.');
+        }
+
+        dom.pipelineSummaryStatus.textContent = 'Vault Archive (06 / 06)';
+        renderStepper();
+        renderOutputs();
+
+        dom.outputToolbar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        const reportText = buildFullMarkdownReport();
+        const domainSlug = extractDomain(targetUrl).replace(/[^a-z0-9.-]/gi, '_');
+        await bulletproofDownloadReport(reportText, 'siray-vault-' + domainSlug + '.txt');
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Unable to fetch archived blueprint.';
+        showAlert('Vault Fetch Error', message);
+      } finally {
+        triggerBtn.disabled = false;
+        triggerBtn.textContent = originalLabel;
+      }
+    }
+
+    function handleVaultRescan(targetUrl) {
+      if (appState.isScanning) {
+        showToast('A scan is already in progress.');
+        return;
+      }
+      dom.targetUrlInput.value = targetUrl;
+      if (appState.isOwner && dom.forceFreshCheckbox) {
+        dom.forceFreshCheckbox.checked = true;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      runDeepXRay(targetUrl, 1, { forceFresh: true });
+    }
+
     function setScanningState(scanning) {
       appState.isScanning = scanning;
       dom.runScanBtn.disabled = scanning;
@@ -2640,10 +3021,12 @@
         signal.addEventListener('abort', onParentAbort, { once: true });
       }
 
-      const enrichedPayload = Object.assign({}, payload, {
-        initData: initData,
-        accountHash: appState.accountHash
-      });
+      const enrichedPayload = opts.omitAuth
+        ? Object.assign({}, payload)
+        : Object.assign({}, payload, {
+            initData: initData,
+            accountHash: appState.accountHash
+          });
 
       try {
         const response = await fetch(appState.workerUrl, {
@@ -2726,11 +3109,12 @@
       return msg.indexOf('insufficient') !== -1 || msg.indexOf('low balance') !== -1 || msg.indexOf('no tokens') !== -1 || msg.indexOf('balance') !== -1;
     }
 
-    async function runDeepXRay(targetUrl, startFromStep) {
+    async function runDeepXRay(targetUrl, startFromStep, runOptions) {
+      const opts = runOptions || {};
       hideAlert();
 
       if (!initData && !appState.accountHash) {
-        openAuthGateModal(false);
+        openAuthGateModal(true);
         return;
       }
 
@@ -2753,10 +3137,10 @@
       if (!isWorkerConfigured()) {
         showAlert(
           'Invalid Worker Endpoint',
-          'Configure a valid Cloudflare Worker URL in Settings.',
+          'Configure a valid endpoint URL.',
           {
-            actionLabel: 'Worker Settings',
-            onAction: function () { openSettingsModal(); }
+            actionLabel: appState.isOwner ? 'Worker Settings' : undefined,
+            onAction: appState.isOwner ? function () { openSettingsModal(); } : undefined
           }
         );
         return;
@@ -2809,7 +3193,7 @@
               url: targetUrl,
               step: meta.step
             };
-            if (appState.isOwner && dom.forceFreshCheckbox.checked) {
+            if (opts.forceFresh === true || (appState.isOwner && dom.forceFreshCheckbox.checked)) {
               analyzePayload.forceFresh = true;
             }
 
@@ -2888,6 +3272,7 @@
           appState.pausedStep = null;
           dom.pipelineSummaryStatus.textContent = 'Completed 06 / 06';
           showToast('Deep X-Ray complete.');
+          loadPublicVault();
         }
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Network error during Worker request.';
@@ -2899,15 +3284,13 @@
         }
         renderStepper();
         dom.pipelineSummaryStatus.textContent = 'Interrupted';
+        const showBuy = !appState.isOwner && appState.tokensBalance <= 0;
+        const showSettings = appState.isOwner;
         showAlert('Pipeline Error', message, {
-          actionLabel: !appState.isOwner && appState.tokensBalance <= 0 ? 'Buy Tokens' : 'Worker Settings',
-          onAction: function () {
-            if (!appState.isOwner && appState.tokensBalance <= 0) {
-              openDialog(dom.topupDialog);
-            } else {
-              openSettingsModal();
-            }
-          }
+          actionLabel: showBuy ? 'Buy Tokens' : (showSettings ? 'Worker Settings' : undefined),
+          onAction: showBuy
+            ? function () { openDialog(dom.topupDialog); }
+            : (showSettings ? function () { openSettingsModal(); } : undefined)
         });
       } finally {
         setScanningState(false);
@@ -2932,9 +3315,8 @@
     }
 
     function openAuthGateModal(allowDismiss) {
-      const canClose = Boolean(allowDismiss) || Boolean(initData) || Boolean(appState.accountHash);
+      const canClose = allowDismiss !== false || Boolean(initData) || Boolean(appState.accountHash);
       dom.authCloseBtn.classList.toggle('hidden', !canClose);
-      dom.authModalFooter.classList.toggle('hidden', !appState.accountHash && !initData);
       dom.authLogoutBtn.classList.toggle('hidden', !appState.accountHash);
       dom.authError.classList.add('hidden');
       dom.authError.textContent = '';
@@ -2960,6 +3342,7 @@
     }
 
     function openSettingsModal() {
+      if (!appState.isOwner) return;
       dom.workerUrlInput.value = appState.workerUrl || CONFIG.DEFAULT_WORKER_URL;
       dom.settingsError.classList.add('hidden');
       dom.settingsError.textContent = '';
@@ -2968,8 +3351,6 @@
 
     function updateTelegramEnvironmentUI() {
       const hasInitData = typeof initData === 'string' && initData.trim() !== '';
-      dom.outsideTelegramBanner.classList.toggle('hidden', hasInitData);
-
       if (hasInitData) {
         dom.tmaEnvironmentNote.textContent = 'Telegram Mini App verified. Stars (XTR) invoice checkout is active.';
       } else {
@@ -3014,7 +3395,7 @@
         } else {
           if (!appState.accountHash) {
             closeDialog(dom.topupDialog);
-            openAuthGateModal(false);
+            openAuthGateModal(true);
             return;
           }
 
@@ -3058,6 +3439,8 @@
         }
       });
 
+      dom.vaultSearchInput.addEventListener('input', renderVaultList);
+
       dom.refreshBalanceBtn.addEventListener('click', async function () {
         dom.refreshBalanceBtn.disabled = true;
         await refreshServerBalance();
@@ -3077,7 +3460,7 @@
         });
       });
 
-      [dom.settingsDialog, dom.topupDialog].forEach(function (dlg) {
+      [dom.settingsDialog, dom.topupDialog, dom.authGateDialog].forEach(function (dlg) {
         dlg.addEventListener('click', function (e) {
           if (e.target === dlg) {
             closeDialog(dlg);
@@ -3085,22 +3468,12 @@
         });
       });
 
-      dom.authGateDialog.addEventListener('cancel', function (e) {
-        if (!initData && !appState.accountHash) {
-          e.preventDefault();
-        }
-      });
-
       dom.authCloseBtn.addEventListener('click', function () {
-        if (initData || appState.accountHash) {
-          closeDialog(dom.authGateDialog);
-        }
+        closeDialog(dom.authGateDialog);
       });
 
       dom.authFooterCloseBtn.addEventListener('click', function () {
-        if (initData || appState.accountHash) {
-          closeDialog(dom.authGateDialog);
-        }
+        closeDialog(dom.authGateDialog);
       });
 
       dom.generateIdentityBtn.addEventListener('click', async function () {
@@ -3161,10 +3534,8 @@
         appState.isOwner = false;
         appState.tokensBalance = 0;
         updateTokenUI();
-        if (!initData) {
-          openAuthGateModal(false);
-        } else {
-          closeDialog(dom.authGateDialog);
+        closeDialog(dom.authGateDialog);
+        if (initData) {
           refreshServerBalance();
         }
         showToast('Sovereign identity cleared.');
@@ -3180,10 +3551,10 @@
         }
         appState.workerUrl = candidate;
         saveUiPrefs();
-        updateWorkerStatusUI();
         hideAlert();
         closeDialog(dom.settingsDialog);
         showToast('Worker endpoint saved.');
+        loadPublicVault();
         if (initData || appState.accountHash) {
           refreshServerBalance();
         }
@@ -3192,9 +3563,9 @@
       dom.resetWorkerBtn.addEventListener('click', function () {
         appState.workerUrl = CONFIG.DEFAULT_WORKER_URL;
         saveUiPrefs();
-        updateWorkerStatusUI();
         closeDialog(dom.settingsDialog);
         showToast('Worker endpoint reset.');
+        loadPublicVault();
         if (initData || appState.accountHash) {
           refreshServerBalance();
         }
@@ -3265,19 +3636,17 @@
 
       applyTheme(appState.theme);
       updateTokenUI();
-      updateWorkerStatusUI();
       updateTelegramEnvironmentUI();
       resetScanResults();
       renderStepper();
       renderOutputs();
       bindEvents();
 
-      if (!appState.accountHash && !initData) {
-        openAuthGateModal(false);
-        return;
-      }
+      loadPublicVault();
 
-      await refreshServerBalance();
+      if (appState.accountHash || initData) {
+        await refreshServerBalance();
+      }
     }
 
     initApp();
