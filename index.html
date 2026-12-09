@@ -2294,7 +2294,7 @@
           let stepData;
           try {
             stepData = await postWorkerJson({
-              action: 'scan',
+              action: 'analyze',
               initData: initData,
               url: targetUrl,
               step: meta.step
@@ -2417,11 +2417,12 @@
       btn.textContent = 'Creating...';
 
       try {
-        const data = await postWorkerJson({
-          action: 'create_invoice',
-          initData: initData,
-          packageId: packageId
-        });
+              const data = await postWorkerJson({
+        action: 'create_invoice',
+        initData: initData,
+        pkg: packageId
+      });
+
 
         if (!data || typeof data.invoiceLink !== 'string' || data.invoiceLink.trim() === '') {
           throw new Error('Worker did not return a valid invoiceLink.');
