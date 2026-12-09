@@ -253,13 +253,21 @@
         transition: border-color var(--transition-fast), background-color var(--transition-fast);
       }
 
-      .token-badge:hover {
+      .token-badge:hover:not(:disabled) {
         border-color: var(--border-strong);
         background-color: var(--btn-ghost-hover);
       }
 
       .token-badge-empty {
         border-color: var(--text-primary);
+      }
+
+      .token-badge-owner {
+        border-color: var(--text-primary);
+        background-color: var(--btn-primary-bg);
+        color: var(--btn-primary-fg);
+        font-weight: 700;
+        cursor: default;
       }
 
       .token-plus {
@@ -269,6 +277,20 @@
         padding-left: 0.5rem;
         text-transform: uppercase;
         letter-spacing: 0.04em;
+      }
+
+      .tma-banner {
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-surface);
+        border-radius: var(--radius-md);
+        padding: 0.875rem 1.125rem;
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        color: var(--text-primary);
       }
 
       .btn {
@@ -574,6 +596,12 @@
         border-color: var(--border-strong);
       }
 
+      .step-card[data-status="paused"] {
+        border-color: var(--text-primary);
+        border-style: dashed;
+        background-color: var(--bg-elevated);
+      }
+
       .step-card[data-status="error"] {
         border-color: var(--text-primary);
         border-style: dashed;
@@ -601,7 +629,8 @@
         gap: 0.375rem;
       }
 
-      .step-card[data-status="scanning"] .step-status-pill {
+      .step-card[data-status="scanning"] .step-status-pill,
+      .step-card[data-status="paused"] .step-status-pill {
         border-color: var(--text-primary);
         color: var(--text-primary);
       }
@@ -1053,10 +1082,32 @@
         gap: 0.125rem;
       }
 
+      .package-title-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+
+      .package-name {
+        font-size: 0.9375rem;
+        font-weight: 700;
+      }
+
+      .package-tag {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        padding: 0.125rem 0.375rem;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
       .package-tokens {
         font-family: var(--font-mono);
-        font-size: 1rem;
-        font-weight: 700;
+        font-size: 0.875rem;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
 
@@ -1165,8 +1216,8 @@
               <path d="M12 7v10"></path>
               <path d="M15 9.5c0-1.1-1.34-2-3-2s-3 .9-3 2 1.34 2 3 2 3 .9 3 2-1.34 2-3 2-3-.9-3-2"></path>
             </svg>
-            <span id="token-meter-text">Tokens: 4,000 / 4,000</span>
-            <span class="token-plus">Get More</span>
+            <span id="token-meter-text">Tokens: 0</span>
+            <span id="buy-tokens-label" class="token-plus">Buy Tokens</span>
           </button>
 
           <button type="button" id="open-settings-btn" class="btn btn-icon" aria-label="Configure Cloudflare Worker URL">
@@ -1197,6 +1248,13 @@
     </header>
 
     <main id="main-content" class="app-main">
+      <div id="outside-telegram-banner" class="tma-banner hidden" role="status">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        <span>Open via Telegram Mini App (@siray_xray_bot) to verify ownership, sync balance, and run X-Ray scans.</span>
+      </div>
+
       <section class="hero-section" aria-labelledby="hero-heading">
         <div class="eyebrow">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1240,6 +1298,13 @@
               <span id="run-scan-btn-text">Run Deep X-Ray</span>
             </button>
 
+            <button type="button" id="resume-scan-btn" class="btn btn-primary hidden">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <span id="resume-scan-btn-text">Resume Scan</span>
+            </button>
+
             <button type="button" id="abort-scan-btn" class="btn hidden">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="6" y="6" width="12" height="12"></rect>
@@ -1252,7 +1317,7 @@
             <span>Sequential 6-step POST pipeline to Cloudflare Worker.</span>
             <span class="worker-status-pill" id="worker-status-pill">
               <span class="status-dot" id="worker-status-dot" aria-hidden="true"></span>
-              <span id="worker-status-text">Worker: Not Configured</span>
+              <span id="worker-status-text">Worker: siray-api.rh22042010.workers.dev</span>
             </span>
           </div>
         </form>
@@ -1271,8 +1336,7 @@
           </div>
         </div>
         <div class="alert-actions">
-          <button type="button" id="alert-action-btn" class="btn btn-sm hidden">Action</button>
-          <button type="button" id="alert-demo-btn" class="btn btn-sm btn-primary hidden">Load Demo X-Ray</button>
+          <button type="button" id="alert-action-btn" class="btn btn-sm btn-primary hidden">Action</button>
           <button type="button" id="alert-dismiss-btn" class="btn btn-sm" aria-label="Dismiss alert">Dismiss</button>
         </div>
       </div>
@@ -1319,9 +1383,8 @@
         </div>
         <h2 id="empty-heading" class="empty-state-title">No Active Architecture Scan</h2>
         <p class="empty-state-desc">
-          Enter a target URL above and click Run Deep X-Ray to stream the 6-part reverse-engineering blueprint, or preview a sample scan below.
+          Enter a target URL above and click Run Deep X-Ray to stream the 6-part reverse-engineering blueprint directly from the Siray Worker.
         </p>
-        <button type="button" id="empty-demo-btn" class="btn btn-sm">Run Sample Blueprint Demo</button>
       </section>
 
       <section id="ascii-section" class="ascii-card hidden" aria-labelledby="ascii-heading">
@@ -1353,7 +1416,7 @@
     <footer class="site-footer">
       <div class="footer-inner">
         <span>SIRAY ARCHITECTURE X-RAY &middot; STATIC ZERO-BUILD</span>
-        <span>LOCAL TOKEN LEDGER &middot; TELEGRAM MINI APP READY</span>
+        <span>SERVER-SYNCED LEDGER &middot; TELEGRAM MINI APP</span>
       </div>
     </footer>
   </div>
@@ -1385,11 +1448,11 @@
               type="url"
               id="worker-url-input"
               class="text-input"
-              placeholder="[suspicious link removed]"
+              placeholder="https://siray-api.rh22042010.workers.dev"
               required
             />
             <p class="field-help">
-              Receives 6 sequential POST requests with JSON payload <code>{"url": targetUrl, "step": 1..6}</code> and expects <code>{"result": "...", "tokensUsed": 600}</code>.
+              Receives JSON POST requests for <code>balance</code>, <code>create_invoice</code>, and 6-step <code>scan</code> actions.
             </p>
           </div>
           <div id="settings-error" class="field-help hidden" role="alert"></div>
@@ -1421,37 +1484,46 @@
       </div>
       <div class="modal-body">
         <p class="field-help">
-          Current Balance: <strong id="modal-token-balance">4,000</strong> tokens. Select a Telegram Stars (XTR) package to continue running deep architecture scans.
+          Current Balance: <strong id="modal-token-balance">0</strong> tokens. Select a Telegram Stars (XTR) package to top up your account.
         </p>
 
         <div id="package-list" class="package-list">
           <div class="package-card">
             <div class="package-info">
-              <span class="package-tokens">+10,000 Tokens</span>
-              <span class="package-sub">Approx. 3 full 6-step X-Ray scans</span>
+              <div class="package-title-row">
+                <span class="package-name">Pulse Pass</span>
+                <span class="package-tag">Starter Scan</span>
+              </div>
+              <span class="package-tokens">15,000 Tokens</span>
             </div>
-            <button type="button" class="btn btn-sm btn-primary buy-stars-btn" data-stars="50" data-tokens="10000" data-label="Starter Pack">
-              50 Stars (XTR)
+            <button type="button" class="btn btn-sm btn-primary buy-stars-btn" data-package-id="pulse" data-stars="10" data-label="Pulse Pass">
+              10 Stars
             </button>
           </div>
 
           <div class="package-card">
             <div class="package-info">
-              <span class="package-tokens">+25,000 Tokens</span>
-              <span class="package-sub">Approx. 8 full 6-step X-Ray scans</span>
+              <div class="package-title-row">
+                <span class="package-name">Builder Pack</span>
+                <span class="package-tag">Most Popular</span>
+              </div>
+              <span class="package-tokens">45,000 Tokens</span>
             </div>
-            <button type="button" class="btn btn-sm btn-primary buy-stars-btn" data-stars="100" data-tokens="25000" data-label="Architect Pack">
-              100 Stars (XTR)
+            <button type="button" class="btn btn-sm btn-primary buy-stars-btn" data-package-id="builder" data-stars="25" data-label="Builder Pack">
+              25 Stars
             </button>
           </div>
 
           <div class="package-card">
             <div class="package-info">
-              <span class="package-tokens">+75,000 Tokens</span>
-              <span class="package-sub">Approx. 25 full 6-step X-Ray scans</span>
+              <div class="package-title-row">
+                <span class="package-name">Architect Vault</span>
+                <span class="package-tag">Pro Suite</span>
+              </div>
+              <span class="package-tokens">1,00,000 Tokens</span>
             </div>
-            <button type="button" class="btn btn-sm btn-primary buy-stars-btn" data-stars="250" data-tokens="75000" data-label="Principal Pack">
-              250 Stars (XTR)
+            <button type="button" class="btn btn-sm btn-primary buy-stars-btn" data-package-id="architect" data-stars="50" data-label="Architect Vault">
+              50 Stars
             </button>
           </div>
         </div>
@@ -1461,7 +1533,6 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" id="demo-topup-btn" class="btn btn-sm">Demo Top-Up (+4,000 Tokens)</button>
         <button type="button" class="btn btn-sm" data-close-dialog="topup-dialog">Close</button>
       </div>
     </div>
@@ -1472,12 +1543,17 @@
   <script type="module">
     'use strict';
 
-    const WORKER_URL = 'https://siray-api.rh22042010.workers.dev';
+    const WORKER_URL = "https://siray-api.rh22042010.workers.dev";
+
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+    const initData = (tg && tg.initData) || "";
 
     const CONFIG = {
-      STORAGE_KEY: 'siray_xray_ledger_v1',
-      SCHEMA_VERSION: 1,
-      INITIAL_FREE_TOKENS: 4000,
+      PREFS_KEY: 'siray_ui_prefs_v1',
       REQUEST_TIMEOUT_MS: 45000,
       DEFAULT_WORKER_URL: WORKER_URL,
       STEPS: [
@@ -1493,9 +1569,10 @@
     const appState = {
       theme: 'dark',
       workerUrl: CONFIG.DEFAULT_WORKER_URL,
-      tokensBalance: CONFIG.INITIAL_FREE_TOKENS,
-      tokensCapacity: CONFIG.INITIAL_FREE_TOKENS,
+      tokensBalance: 0,
+      isOwner: false,
       isScanning: false,
+      pausedStep: null,
       abortController: null,
       currentTargetUrl: '',
       stepStatuses: {},
@@ -1505,8 +1582,10 @@
 
     const dom = {
       html: document.documentElement,
+      outsideTelegramBanner: document.querySelector('#outside-telegram-banner'),
       tokenMeterBtn: document.querySelector('#token-meter-btn'),
       tokenMeterText: document.querySelector('#token-meter-text'),
+      buyTokensLabel: document.querySelector('#buy-tokens-label'),
       openSettingsBtn: document.querySelector('#open-settings-btn'),
       themeToggleBtn: document.querySelector('#theme-toggle-btn'),
       themeIconSun: document.querySelector('#theme-icon-sun'),
@@ -1515,6 +1594,8 @@
       targetUrlInput: document.querySelector('#target-url-input'),
       runScanBtn: document.querySelector('#run-scan-btn'),
       runScanBtnText: document.querySelector('#run-scan-btn-text'),
+      resumeScanBtn: document.querySelector('#resume-scan-btn'),
+      resumeScanBtnText: document.querySelector('#resume-scan-btn-text'),
       abortScanBtn: document.querySelector('#abort-scan-btn'),
       workerStatusDot: document.querySelector('#worker-status-dot'),
       workerStatusText: document.querySelector('#worker-status-text'),
@@ -1522,7 +1603,6 @@
       alertTitle: document.querySelector('#alert-title'),
       alertMessage: document.querySelector('#alert-message'),
       alertActionBtn: document.querySelector('#alert-action-btn'),
-      alertDemoBtn: document.querySelector('#alert-demo-btn'),
       alertDismissBtn: document.querySelector('#alert-dismiss-btn'),
       stepperGrid: document.querySelector('#stepper-grid'),
       pipelineSummaryStatus: document.querySelector('#pipeline-summary-status'),
@@ -1532,7 +1612,6 @@
       copyFullMdBtn: document.querySelector('#copy-full-md-btn'),
       downloadTxtBtn: document.querySelector('#download-txt-btn'),
       emptyState: document.querySelector('#empty-state'),
-      emptyDemoBtn: document.querySelector('#empty-demo-btn'),
       asciiSection: document.querySelector('#ascii-section'),
       asciiViewport: document.querySelector('#ascii-viewport'),
       copyAsciiBtn: document.querySelector('#copy-ascii-btn'),
@@ -1546,63 +1625,34 @@
       topupDialog: document.querySelector('#topup-dialog'),
       modalTokenBalance: document.querySelector('#modal-token-balance'),
       tmaEnvironmentNote: document.querySelector('#tma-environment-note'),
-      demoTopupBtn: document.querySelector('#demo-topup-btn'),
       toastRegion: document.querySelector('#toast-region')
     };
 
-    function getDefaultPersistedState() {
-      return {
-        version: CONFIG.SCHEMA_VERSION,
-        theme: 'dark',
-        workerUrl: CONFIG.DEFAULT_WORKER_URL,
-        tokensBalance: CONFIG.INITIAL_FREE_TOKENS,
-        tokensCapacity: CONFIG.INITIAL_FREE_TOKENS
-      };
-    }
-
-    function loadPersistedState() {
+    function loadUiPrefs() {
       try {
-        const raw = window.localStorage.getItem(CONFIG.STORAGE_KEY);
-        if (!raw) return getDefaultPersistedState();
+        const raw = window.localStorage.getItem(CONFIG.PREFS_KEY);
+        if (!raw) return { theme: 'dark', workerUrl: CONFIG.DEFAULT_WORKER_URL };
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          return getDefaultPersistedState();
+          return { theme: 'dark', workerUrl: CONFIG.DEFAULT_WORKER_URL };
         }
-        const defaults = getDefaultPersistedState();
-        const balance = Number.isFinite(parsed.tokensBalance) && parsed.tokensBalance >= 0
-          ? Math.floor(parsed.tokensBalance)
-          : defaults.tokensBalance;
-        const capacity = Number.isFinite(parsed.tokensCapacity) && parsed.tokensCapacity >= balance
-          ? Math.floor(parsed.tokensCapacity)
-          : Math.max(defaults.tokensCapacity, balance);
-
         return {
-          version: CONFIG.SCHEMA_VERSION,
           theme: parsed.theme === 'light' ? 'light' : 'dark',
-          workerUrl: typeof parsed.workerUrl === 'string' && parsed.workerUrl.trim() !== ''
-            ? parsed.workerUrl.trim()
-            : defaults.workerUrl,
-          tokensBalance: balance,
-          tokensCapacity: capacity
+          workerUrl: isValidHttpUrl(parsed.workerUrl) ? parsed.workerUrl.trim() : CONFIG.DEFAULT_WORKER_URL
         };
       } catch (err) {
-        return getDefaultPersistedState();
+        return { theme: 'dark', workerUrl: CONFIG.DEFAULT_WORKER_URL };
       }
     }
 
-    function savePersistedState() {
+    function saveUiPrefs() {
       try {
-        const payload = {
-          version: CONFIG.SCHEMA_VERSION,
+        window.localStorage.setItem(CONFIG.PREFS_KEY, JSON.stringify({
           theme: appState.theme,
-          workerUrl: appState.workerUrl,
-          tokensBalance: appState.tokensBalance,
-          tokensCapacity: appState.tokensCapacity
-        };
-        window.localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(payload));
-        return true;
+          workerUrl: appState.workerUrl
+        }));
       } catch (err) {
-        return false;
+        return;
       }
     }
 
@@ -1613,17 +1663,13 @@
     function isValidHttpUrl(value) {
       if (typeof value !== 'string') return false;
       const trimmed = value.trim();
-      if (trimmed === '' || trimmed === 'YOUR_CLOUDFLARE_WORKER_URL') return false;
+      if (trimmed === '') return false;
       try {
         const parsed = new URL(trimmed);
         return parsed.protocol === 'http:' || parsed.protocol === 'https:';
       } catch (err) {
         return false;
       }
-    }
-
-    function isWorkerConfigured() {
-      return isValidHttpUrl(appState.workerUrl);
     }
 
     function showToast(message) {
@@ -1649,17 +1695,31 @@
     }
 
     function updateTokenUI() {
+      if (appState.isOwner) {
+        dom.tokenMeterText.textContent = 'OWNER \u00B7 UNLIMITED';
+        dom.buyTokensLabel.classList.add('hidden');
+        dom.tokenMeterBtn.classList.remove('token-badge-empty');
+        dom.tokenMeterBtn.classList.add('token-badge-owner');
+        dom.tokenMeterBtn.disabled = true;
+        dom.tokenMeterBtn.setAttribute('aria-label', 'Owner mode unlimited scans active');
+        dom.modalTokenBalance.textContent = 'UNLIMITED';
+        return;
+      }
+
       const balStr = formatNumber(appState.tokensBalance);
-      const capStr = formatNumber(appState.tokensCapacity);
-      dom.tokenMeterText.textContent = 'Tokens: ' + balStr + ' / ' + capStr;
+      dom.tokenMeterText.textContent = 'Tokens: ' + balStr;
       dom.modalTokenBalance.textContent = balStr;
+      dom.buyTokensLabel.classList.remove('hidden');
+      dom.tokenMeterBtn.classList.remove('token-badge-owner');
       dom.tokenMeterBtn.classList.toggle('token-badge-empty', appState.tokensBalance <= 0);
+      dom.tokenMeterBtn.disabled = false;
+      dom.tokenMeterBtn.setAttribute('aria-label', 'Token balance and top-up options');
     }
 
     function updateWorkerStatusUI() {
-      const configured = isWorkerConfigured();
-      dom.workerStatusDot.classList.toggle('status-dot-ready', configured);
-      if (configured) {
+      const valid = isValidHttpUrl(appState.workerUrl);
+      dom.workerStatusDot.classList.toggle('status-dot-ready', valid);
+      if (valid) {
         try {
           const parsed = new URL(appState.workerUrl);
           dom.workerStatusText.textContent = 'Worker: ' + parsed.host;
@@ -1667,7 +1727,7 @@
           dom.workerStatusText.textContent = 'Worker: Configured';
         }
       } else {
-        dom.workerStatusText.textContent = 'Worker: Not Configured';
+        dom.workerStatusText.textContent = 'Worker: Invalid URL';
       }
     }
 
@@ -1685,7 +1745,6 @@
         dom.alertActionBtn.onclick = null;
       }
 
-      dom.alertDemoBtn.classList.toggle('hidden', !opts.showDemo);
       dom.alertBanner.classList.remove('hidden');
     }
 
@@ -1694,12 +1753,22 @@
     }
 
     function resetScanResults() {
+      appState.pausedStep = null;
       appState.stepStatuses = {};
       appState.stepResults = {};
       appState.stepTokens = {};
       for (let i = 0; i < CONFIG.STEPS.length; i++) {
         const s = CONFIG.STEPS[i].step;
         appState.stepStatuses[s] = 'pending';
+      }
+      updateResumeButton();
+    }
+
+    function updateResumeButton() {
+      const canResume = !appState.isScanning && Number.isInteger(appState.pausedStep) && appState.pausedStep >= 1 && appState.pausedStep <= 6;
+      dom.resumeScanBtn.classList.toggle('hidden', !canResume);
+      if (canResume) {
+        dom.resumeScanBtnText.textContent = 'Resume Step 0' + appState.pausedStep;
       }
     }
 
@@ -1753,6 +1822,8 @@
           const txt = document.createElement('span');
           txt.textContent = 'Completed';
           pill.appendChild(txt);
+        } else if (status === 'paused') {
+          pill.textContent = 'Paused (Low Balance)';
         } else if (status === 'error') {
           pill.textContent = 'Failed';
         } else {
@@ -1923,7 +1994,7 @@
         return;
       }
 
-      dom.outputTargetUrl.textContent = appState.currentTargetUrl || '—';
+      dom.outputTargetUrl.textContent = appState.currentTargetUrl || '\u2014';
 
       let totalTokens = 0;
       for (let i = 0; i < CONFIG.STEPS.length; i++) {
@@ -2014,6 +2085,7 @@
       dom.targetUrlInput.disabled = scanning;
       dom.runScanBtnText.textContent = scanning ? 'Scanning...' : 'Run Deep X-Ray';
       dom.abortScanBtn.classList.toggle('hidden', !scanning);
+      updateResumeButton();
     }
 
     function buildFullMarkdownReport() {
@@ -2067,7 +2139,24 @@
       }, 1000);
     }
 
-    async function fetchWorkerStep(targetUrl, stepNumber, signal) {
+    async function parseWorkerError(response) {
+      let parsedMessage = '';
+      try {
+        const errJson = await response.json();
+        if (errJson && typeof errJson.error === 'string' && errJson.error.trim() !== '') {
+          parsedMessage = errJson.error.trim();
+        } else if (errJson && typeof errJson.message === 'string' && errJson.message.trim() !== '') {
+          parsedMessage = errJson.message.trim();
+        }
+      } catch (e) {
+        parsedMessage = '';
+      }
+      const err = new Error(parsedMessage || ('Worker HTTP ' + response.status));
+      err.status = response.status;
+      return err;
+    }
+
+    async function postWorkerJson(payload, signal) {
       const timeoutController = new AbortController();
       const timerId = window.setTimeout(function () {
         timeoutController.abort();
@@ -2086,36 +2175,21 @@
           headers: {
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({
-            url: targetUrl,
-            step: stepNumber
-          }),
+          body: JSON.stringify(payload),
           signal: timeoutController.signal
         });
 
-                if (!response.ok) {
-          let errReason = 'Worker HTTP ' + response.status + ' on Step ' + stepNumber;
-          try {
-            const errJson = await response.json();
-            if (errJson && errJson.error) errReason = errJson.error;
-          } catch (_) {}
-          throw new Error(errReason);
+        if (!response.ok) {
+          throw await parseWorkerError(response);
         }
-
 
         const data = await response.json();
-        if (!data || typeof data.result !== 'string') {
-          throw new Error('Invalid JSON payload from Worker on Step ' + stepNumber);
+        if (data && typeof data.error === 'string' && data.error.trim() !== '') {
+          const appErr = new Error(data.error.trim());
+          appErr.status = response.status;
+          throw appErr;
         }
-
-        const tokensUsed = Number.isFinite(data.tokensUsed) && data.tokensUsed >= 0
-          ? Math.floor(data.tokensUsed)
-          : 0;
-
-        return {
-          result: data.result,
-          tokensUsed: tokensUsed
-        };
+        return data;
       } finally {
         window.clearTimeout(timerId);
         if (signal) {
@@ -2124,15 +2198,44 @@
       }
     }
 
-    async function runDeepXRay(targetUrl) {
+    async function refreshServerBalance() {
+      try {
+        const data = await postWorkerJson({
+          action: 'balance',
+          initData: initData
+        });
+        appState.isOwner = data.isOwner === true;
+        appState.tokensBalance = Number.isFinite(data.balance) && data.balance >= 0
+          ? Math.floor(data.balance)
+          : 0;
+        updateTokenUI();
+        return data;
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Unable to sync balance from Worker.';
+        showAlert('Balance Sync Error', message);
+        return null;
+      }
+    }
+
+    function isLowBalanceError(err) {
+      if (!err) return false;
+      if (err.status === 402) return true;
+      const msg = String(err.message || '').toLowerCase();
+      return msg.indexOf('insufficient') !== -1 || msg.indexOf('low balance') !== -1 || msg.indexOf('no tokens') !== -1 || msg.indexOf('balance') !== -1;
+    }
+
+    async function runDeepXRay(targetUrl, startFromStep) {
       hideAlert();
 
-      if (appState.tokensBalance <= 0) {
+      if (!appState.isOwner && appState.tokensBalance <= 0) {
+        appState.pausedStep = startFromStep || 1;
+        appState.currentTargetUrl = targetUrl;
+        updateResumeButton();
         showAlert(
           'Token Balance Depleted',
-          'Your token balance is 0. Top up with Telegram Stars to continue scanning.',
+          'Your token balance is 0. Top up with Telegram Stars to run or resume your scan.',
           {
-            actionLabel: 'Get More Tokens',
+            actionLabel: 'Buy Tokens',
             onAction: function () { openDialog(dom.topupDialog); }
           }
         );
@@ -2142,31 +2245,45 @@
 
       if (!isWorkerConfigured()) {
         showAlert(
-          'Cloudflare Worker Not Configured',
-          'Set a valid Worker endpoint URL in Settings, or run the built-in Demo X-Ray to preview the interface.',
+          'Invalid Worker Endpoint',
+          'Configure a valid Cloudflare Worker URL in Settings.',
           {
-            actionLabel: 'Configure Worker',
-            onAction: function () { openSettingsModal(); },
-            showDemo: true
+            actionLabel: 'Worker Settings',
+            onAction: function () { openSettingsModal(); }
           }
         );
         return;
       }
 
-      resetScanResults();
+      const startIndex = Number.isInteger(startFromStep) && startFromStep >= 1 && startFromStep <= 6
+        ? startFromStep - 1
+        : 0;
+
+      if (startIndex === 0) {
+        resetScanResults();
+      } else {
+        appState.pausedStep = null;
+      }
+
       appState.currentTargetUrl = targetUrl;
       appState.abortController = new AbortController();
       setScanningState(true);
       renderStepper();
       renderOutputs();
 
+      let pausedByLowBalance = false;
+
       try {
-        for (let i = 0; i < CONFIG.STEPS.length; i++) {
+        for (let i = startIndex; i < CONFIG.STEPS.length; i++) {
           if (appState.abortController.signal.aborted) {
             throw new Error('Scan aborted by user.');
           }
-          if (appState.tokensBalance <= 0) {
-            throw new Error('Token balance reached 0 during scan. Top up to continue.');
+
+          if (!appState.isOwner && appState.tokensBalance <= 0) {
+            appState.pausedStep = CONFIG.STEPS[i].step;
+            appState.stepStatuses[CONFIG.STEPS[i].step] = 'paused';
+            pausedByLowBalance = true;
+            break;
           }
 
           const meta = CONFIG.STEPS[i];
@@ -2174,21 +2291,66 @@
           dom.pipelineSummaryStatus.textContent = 'Running ' + meta.code + ' / 06';
           renderStepper();
 
-          const stepData = await fetchWorkerStep(targetUrl, meta.step, appState.abortController.signal);
+          let stepData;
+          try {
+            stepData = await postWorkerJson({
+              action: 'scan',
+              initData: initData,
+              url: targetUrl,
+              step: meta.step
+            }, appState.abortController.signal);
+          } catch (stepErr) {
+            if (!appState.isOwner && isLowBalanceError(stepErr)) {
+              appState.pausedStep = meta.step;
+              appState.stepStatuses[meta.step] = 'paused';
+              pausedByLowBalance = true;
+              break;
+            }
+            throw stepErr;
+          }
+
+          if (!stepData || typeof stepData.result !== 'string') {
+            throw new Error('Invalid JSON payload from Worker on Step ' + meta.step);
+          }
+
+          const tokensUsed = Number.isFinite(stepData.tokensUsed) && stepData.tokensUsed >= 0
+            ? Math.floor(stepData.tokensUsed)
+            : 0;
 
           appState.stepStatuses[meta.step] = 'completed';
           appState.stepResults[meta.step] = stepData.result;
-          appState.stepTokens[meta.step] = stepData.tokensUsed;
+          appState.stepTokens[meta.step] = tokensUsed;
 
-          appState.tokensBalance = Math.max(0, appState.tokensBalance - stepData.tokensUsed);
-          savePersistedState();
-          updateTokenUI();
+          if (!appState.isOwner) {
+            if (Number.isFinite(stepData.balance) && stepData.balance >= 0) {
+              appState.tokensBalance = Math.floor(stepData.balance);
+            } else {
+              appState.tokensBalance = Math.max(0, appState.tokensBalance - tokensUsed);
+            }
+            updateTokenUI();
+          }
+
           renderStepper();
           renderOutputs();
         }
 
-        dom.pipelineSummaryStatus.textContent = 'Completed 06 / 06';
-        showToast('Deep X-Ray complete.');
+        if (pausedByLowBalance) {
+          renderStepper();
+          dom.pipelineSummaryStatus.textContent = 'Paused at 0' + appState.pausedStep + ' / 06';
+          showAlert(
+            'Paused — Low Token Balance',
+            'Your balance ran out at Step 0' + appState.pausedStep + '. Top up with Telegram Stars and click Resume Step 0' + appState.pausedStep + ' to continue.',
+            {
+              actionLabel: 'Buy Tokens',
+              onAction: function () { openDialog(dom.topupDialog); }
+            }
+          );
+          openDialog(dom.topupDialog);
+        } else {
+          appState.pausedStep = null;
+          dom.pipelineSummaryStatus.textContent = 'Completed 06 / 06';
+          showToast('Deep X-Ray complete.');
+        }
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Network error during Worker request.';
         for (let i = 0; i < CONFIG.STEPS.length; i++) {
@@ -2200,9 +2362,9 @@
         renderStepper();
         dom.pipelineSummaryStatus.textContent = 'Interrupted';
         showAlert('Pipeline Error', message, {
-          actionLabel: appState.tokensBalance <= 0 ? 'Get More Tokens' : 'Worker Settings',
+          actionLabel: !appState.isOwner && appState.tokensBalance <= 0 ? 'Buy Tokens' : 'Worker Settings',
           onAction: function () {
-            if (appState.tokensBalance <= 0) {
+            if (!appState.isOwner && appState.tokensBalance <= 0) {
               openDialog(dom.topupDialog);
             } else {
               openSettingsModal();
@@ -2215,100 +2377,8 @@
       }
     }
 
-    function getDemoPayload(targetUrl) {
-      const host = (function () {
-        try {
-          return new URL(targetUrl).host;
-        } catch (err) {
-          return 'example.com';
-        }
-      })();
-
-      return {
-        1: [
-          '+-----------------------------------------------------------------------+',
-          '|  CLIENT / EDGE LAYER (' + host + ')                                     |',
-          '|  [Browser / TMA] ---> [Cloudflare Edge CDN + WAF] ---> [Anycast DNS]  |',
-          '+-----------------------------------+-----------------------------------+',
-          '                                    | HTTPS / TLS 1.3',
-          '                                    v',
-          '+-----------------------------------------------------------------------+',
-          '|  APPLICATION & COMPUTE MESH                                           |',
-          '|  +-----------------------+    +------------------------------------+  |',
-          '|  |  SSR / Static Shell   |    |  API Gateway / Edge Workers        |  |',
-          '|  |  (HTML5 + Island JS)  |    |  (Auth, Rate-Limit, Validation)    |  |',
-          '|  +-----------+-----------+    +-----------------+------------------+  |',
-          '+--------------|----------------------------------|---------------------+',
-          '               |                                  |',
-          '               v                                  v',
-          '+-----------------------------+    +------------------------------------+',
-          '|  DATA & CACHE PLANE         |    |  ASYNC & MEDIA STORAGE             |',
-          '|  [PostgreSQL Primary]       |    |  [Object Storage (S3/R2)]          |',
-          '|  [Redis Ephemeral Cache]    |    |  [Webhook / Queue Worker]          |',
-          '+-----------------------------+    +------------------------------------+'
-        ].join('\n'),
-        2: '### Detected Frontend Stack\n- **Rendering Model:** Hybrid static shell with progressive hydration and `min-h-dvh` viewport locking.\n- **Styling Strategy:** Zero-runtime CSS custom properties with high-contrast monochromatic tokens.\n\n| Layer | Level 1 (Free/Open-Source) | Level 2 (Enterprise Paid) |\n| --- | --- | --- |\n| Framework | Vanilla ES2025+ / Astro | Next.js Enterprise + Vercel |\n| Icons | Inline Lucide SVGs | Custom Icon CDN |\n| Hosting | GitHub Pages / Cloudflare Pages | Multi-region Edge Cluster |',
-        3: '### Core API & Business Logic\n- **Gateway Pattern:** Stateless REST/JSON endpoints behind edge rate-limiting.\n- **Auth Boundary:** Short-lived signed tokens verified at the edge before hitting core services.\n\n```json\n{\n  "url": "https://' + host + '",\n  "step": 3,\n  "pattern": "Stateless Edge Gateway"\n}\n```',
-        4: '### Persistence & Caching Topology\n1. **Primary Store:** Level 1 (Free/Open-Source) PostgreSQL via Supabase or Neon free tier.\n2. **Session & Rate Cache:** Level 1 (Free/Open-Source) Upstash Redis or Cloudflare KV.\n3. **Enterprise Scale:** Level 2 (Enterprise Paid) Managed multi-region Postgres with read replicas.',
-        5: '### Zero-Cost & Low-Cost Deployment Hacks\n- **Static Frontend:** Host `index.html` on **GitHub Pages** for $0/month with automatic TLS.\n- **API Proxy:** Route LLM and scraping calls through **Cloudflare Workers** (100,000 free requests/day).\n- **Storage:** Use **Cloudflare R2** (10 GB free, zero egress fees) for report archives.',
-        6: '### 4-Phase Execution Plan\n1. **Phase 1 — Edge & DNS:** Provision Cloudflare DNS, TLS strict mode, and Worker route.\n2. **Phase 2 — Core API:** Implement 6-step prompt chain with token accounting and CORS headers.\n3. **Phase 3 — Database:** Configure relational schema with indexed foreign keys and TTL cache.\n4. **Phase 4 — Launch & QA:** Run WCAG 2.2 AA contrast audit, Lighthouse check, and deploy.'
-      };
-    }
-
-    async function runDemoSimulation() {
-      hideAlert();
-      const inputVal = dom.targetUrlInput.value.trim();
-      const demoUrl = isValidHttpUrl(inputVal) ? inputVal : 'https://linear.app';
-      if (!isValidHttpUrl(inputVal)) {
-        dom.targetUrlInput.value = demoUrl;
-      }
-
-      if (appState.tokensBalance <= 0) {
-        openDialog(dom.topupDialog);
-        return;
-      }
-
-      resetScanResults();
-      appState.currentTargetUrl = demoUrl;
-      appState.abortController = new AbortController();
-      setScanningState(true);
-      renderStepper();
-      renderOutputs();
-
-      const demoData = getDemoPayload(demoUrl);
-
-      try {
-        for (let i = 0; i < CONFIG.STEPS.length; i++) {
-          if (appState.abortController.signal.aborted) {
-            throw new Error('Demo scan stopped.');
-          }
-          const meta = CONFIG.STEPS[i];
-          appState.stepStatuses[meta.step] = 'scanning';
-          dom.pipelineSummaryStatus.textContent = 'Demo ' + meta.code + ' / 06';
-          renderStepper();
-
-          await new Promise(function (resolve) {
-            window.setTimeout(resolve, 350);
-          });
-
-          const stepCost = 450;
-          appState.stepStatuses[meta.step] = 'completed';
-          appState.stepResults[meta.step] = demoData[meta.step];
-          appState.stepTokens[meta.step] = stepCost;
-          appState.tokensBalance = Math.max(0, appState.tokensBalance - stepCost);
-          savePersistedState();
-          updateTokenUI();
-          renderStepper();
-          renderOutputs();
-        }
-        dom.pipelineSummaryStatus.textContent = 'Completed 06 / 06 (Demo)';
-        showToast('Demo X-Ray complete.');
-      } catch (err) {
-        dom.pipelineSummaryStatus.textContent = 'Stopped';
-      } finally {
-        setScanningState(false);
-        appState.abortController = null;
-      }
+    function isWorkerConfigured() {
+      return isValidHttpUrl(appState.workerUrl);
     }
 
     function openDialog(dialogEl) {
@@ -2324,62 +2394,81 @@
     }
 
     function openSettingsModal() {
-      dom.workerUrlInput.value = appState.workerUrl === CONFIG.DEFAULT_WORKER_URL ? '' : appState.workerUrl;
+      dom.workerUrlInput.value = appState.workerUrl || CONFIG.DEFAULT_WORKER_URL;
       dom.settingsError.classList.add('hidden');
       dom.settingsError.textContent = '';
       openDialog(dom.settingsDialog);
     }
 
-    function initTelegramWebApp() {
-      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-      if (tg && typeof tg.initData === 'string' && tg.initData !== '') {
-        tg.ready();
-        if (typeof tg.expand === 'function') {
-          tg.expand();
+    function updateTelegramEnvironmentUI() {
+      const hasInitData = typeof initData === 'string' && initData.trim() !== '';
+      dom.outsideTelegramBanner.classList.toggle('hidden', hasInitData);
+
+      if (hasInitData) {
+        dom.tmaEnvironmentNote.textContent = 'Telegram Mini App verified. Stars (XTR) invoice checkout is active.';
+      } else {
+        dom.tmaEnvironmentNote.textContent = 'Opened outside Telegram. Open via @siray_xray_bot in Telegram to complete Stars (XTR) payments.';
+      }
+    }
+
+    async function handleStarsPurchase(packageId, label, btn) {
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Creating...';
+
+      try {
+        const data = await postWorkerJson({
+          action: 'create_invoice',
+          initData: initData,
+          packageId: packageId
+        });
+
+        if (!data || typeof data.invoiceLink !== 'string' || data.invoiceLink.trim() === '') {
+          throw new Error('Worker did not return a valid invoiceLink.');
         }
-        dom.tmaEnvironmentNote.textContent = 'Telegram Mini App detected. Stars (XTR) invoice trigger is active.';
-        return tg;
-      }
-      dom.tmaEnvironmentNote.textContent = 'Standard browser mode detected. Use Stars buttons to preview TMA trigger or Demo Top-Up below.';
-      return null;
-    }
 
-    function handleStarsPurchase(stars, tokens, label, tg) {
-      if (tg && typeof tg.showConfirm === 'function') {
-        tg.showConfirm(
-          'Purchase ' + formatNumber(tokens) + ' Tokens (' + label + ') for ' + stars + ' Telegram Stars?',
-          function (confirmed) {
-            if (confirmed) {
-              creditTokens(tokens, 'Credited +' + formatNumber(tokens) + ' tokens (' + stars + ' XTR)');
+        if (tg && typeof tg.openInvoice === 'function') {
+          tg.openInvoice(data.invoiceLink, async function (status) {
+            if (status === 'paid') {
+              showToast('Payment confirmed (' + label + '). Syncing balance...');
+              await refreshServerBalance();
               closeDialog(dom.topupDialog);
+              if (appState.pausedStep && appState.currentTargetUrl && appState.tokensBalance > 0) {
+                runDeepXRay(appState.currentTargetUrl, appState.pausedStep);
+              }
+            } else if (status === 'cancelled') {
+              showToast('Invoice cancelled.');
+            } else if (status === 'failed') {
+              showAlert('Payment Failed', 'Telegram Stars payment failed. Please try again.');
             }
-          }
-        );
-        return;
+          });
+        } else {
+          showAlert(
+            'Telegram Mini App Required',
+            'Invoice generated, but Telegram WebApp openInvoice() is unavailable outside Telegram.'
+          );
+        }
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Failed to create Stars invoice.';
+        showAlert('Invoice Error', message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
       }
-      creditTokens(tokens, 'Simulated +' + formatNumber(tokens) + ' tokens (' + stars + ' Stars XTR)');
-      closeDialog(dom.topupDialog);
     }
 
-    function creditTokens(amount, toastMessage) {
-      appState.tokensBalance += amount;
-      appState.tokensCapacity = Math.max(appState.tokensCapacity, appState.tokensBalance);
-      savePersistedState();
-      updateTokenUI();
-      hideAlert();
-      showToast(toastMessage);
-    }
-
-    function bindEvents(tg) {
+    function bindEvents() {
       dom.themeToggleBtn.addEventListener('click', function () {
         const nextTheme = appState.theme === 'dark' ? 'light' : 'dark';
         applyTheme(nextTheme);
-        savePersistedState();
+        saveUiPrefs();
       });
 
       dom.openSettingsBtn.addEventListener('click', openSettingsModal);
       dom.tokenMeterBtn.addEventListener('click', function () {
-        openDialog(dom.topupDialog);
+        if (!appState.isOwner) {
+          openDialog(dom.topupDialog);
+        }
       });
 
       document.querySelectorAll('[data-close-dialog]').forEach(function (btn) {
@@ -2407,19 +2496,25 @@
           return;
         }
         appState.workerUrl = candidate;
-        savePersistedState();
+        saveUiPrefs();
         updateWorkerStatusUI();
         hideAlert();
         closeDialog(dom.settingsDialog);
         showToast('Worker endpoint saved.');
+        if (initData) {
+          refreshServerBalance();
+        }
       });
 
       dom.resetWorkerBtn.addEventListener('click', function () {
         appState.workerUrl = CONFIG.DEFAULT_WORKER_URL;
-        savePersistedState();
+        saveUiPrefs();
         updateWorkerStatusUI();
         closeDialog(dom.settingsDialog);
         showToast('Worker endpoint reset.');
+        if (initData) {
+          refreshServerBalance();
+        }
       });
 
       dom.scanForm.addEventListener('submit', function (e) {
@@ -2434,6 +2529,11 @@
         runDeepXRay(urlVal);
       });
 
+      dom.resumeScanBtn.addEventListener('click', function () {
+        if (appState.isScanning || !appState.pausedStep || !appState.currentTargetUrl) return;
+        runDeepXRay(appState.currentTargetUrl, appState.pausedStep);
+      });
+
       dom.abortScanBtn.addEventListener('click', function () {
         if (appState.abortController) {
           appState.abortController.abort();
@@ -2441,8 +2541,6 @@
       });
 
       dom.alertDismissBtn.addEventListener('click', hideAlert);
-      dom.alertDemoBtn.addEventListener('click', runDemoSimulation);
-      dom.emptyDemoBtn.addEventListener('click', runDemoSimulation);
 
       dom.copyAsciiBtn.addEventListener('click', function () {
         const text = appState.stepResults[1] || '';
@@ -2463,35 +2561,32 @@
 
       document.querySelectorAll('.buy-stars-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          const stars = Number(btn.getAttribute('data-stars'));
-          const tokens = Number(btn.getAttribute('data-tokens'));
+          const packageId = btn.getAttribute('data-package-id');
           const label = btn.getAttribute('data-label') || 'Token Pack';
-          handleStarsPurchase(stars, tokens, label, tg);
+          if (packageId) {
+            handleStarsPurchase(packageId, label, btn);
+          }
         });
-      });
-
-      dom.demoTopupBtn.addEventListener('click', function () {
-        creditTokens(4000, 'Added +4,000 demo tokens.');
-        closeDialog(dom.topupDialog);
       });
     }
 
-    function initApp() {
-      const persisted = loadPersistedState();
-      appState.theme = persisted.theme;
-      appState.workerUrl = persisted.workerUrl;
-      appState.tokensBalance = persisted.tokensBalance;
-      appState.tokensCapacity = persisted.tokensCapacity;
+    async function initApp() {
+      const prefs = loadUiPrefs();
+      appState.theme = prefs.theme;
+      appState.workerUrl = prefs.workerUrl;
 
       applyTheme(appState.theme);
       updateTokenUI();
       updateWorkerStatusUI();
+      updateTelegramEnvironmentUI();
       resetScanResults();
       renderStepper();
       renderOutputs();
+      bindEvents();
 
-      const tg = initTelegramWebApp();
-      bindEvents(tg);
+      if (initData) {
+        await refreshServerBalance();
+      }
     }
 
     initApp();
