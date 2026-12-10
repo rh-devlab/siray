@@ -2,7 +2,7 @@
 
 **SIRAY** is an open-source, AI-powered system architecture decomposition tool. Paste any public website URL to run a sequential 6-stage deep scan that decodes the target platform's infrastructure into clean ASCII topology diagrams, tech stacks, database schemas, VPS cost breakdowns, and an end-to-end build roadmap.
 
-🔗 **Live App:** [https://github.io](https://rh-devlab.github.io/siray/)
+🔗 **Live App:** [SIRAY X-Ray](https://rh-devlab.github.io/siray/)
 
 ---
 
