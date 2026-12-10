@@ -35,8 +35,9 @@ Instead of guessing blindly or claiming deep server-side access, SIRAY first ins
 
 * **Frontend:** Pure Semantic HTML5, Layered CSS3 (`@layer` with Dark/Light themes), and Modular Vanilla JavaScript (ES2022+, zero external frameworks or build steps) hosted on GitHub Pages.
 * **Edge Backend:** Cloudflare Workers with Cloudflare KV storage for caching, rate-limiting, and token ledger state.
-* **AI Inference:** OpenAI-compatible Chat Completions API (Groq Cloud) with multi-key rotation and timeout failover.
+* **AI Inference:** OpenAI-compatible LLM Inference API with multi-key rotation and timeout failover.
 * **Payments:** Telegram WebApp SDK & Telegram Bot API (`XTR` Stars).
+
 
 ---
 
