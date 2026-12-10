@@ -65,7 +65,6 @@ const dom = {
   ownerControlsRow: document.querySelector('#owner-controls-row'),
   forceFreshCheckbox: document.querySelector('#force-fresh-checkbox'),
   vaultCountPill: document.querySelector('#vault-count-pill'),
-  vaultSearchInput: document.querySelector('#vault-search-input'),
   vaultList: document.querySelector('#vault-list'),
   alertBanner: document.querySelector('#alert-banner'),
   alertTitle: document.querySelector('#alert-title'),
@@ -646,17 +645,13 @@ function renderOutputs() {
 }
 
 function renderVaultList() {
-  const query = (dom.vaultSearchInput.value || '').trim().toLowerCase();
   const items = Array.isArray(appState.vaultItems) ? appState.vaultItems : [];
-
-  const filtered = items.filter(function (item) {
-    if (!item || typeof item.url !== 'string') return false;
-    if (!query) return true;
-    const domain = (item.domain || extractDomain(item.url)).toLowerCase();
-    return domain.indexOf(query) !== -1 || item.url.toLowerCase().indexOf(query) !== -1;
+  const validItems = items.filter(function (item) {
+    return item && typeof item.url === 'string';
   });
+  const previewItems = validItems.slice(0, 4);
 
-  dom.vaultCountPill.textContent = formatNumber(filtered.length) + ' / ' + formatNumber(items.length) + ' Blueprints';
+  dom.vaultCountPill.textContent = formatNumber(previewItems.length) + ' / ' + formatNumber(validItems.length) + ' Blueprints';
   dom.vaultList.textContent = '';
 
   if (!appState.vaultLoaded) {
@@ -667,18 +662,16 @@ function renderVaultList() {
     return;
   }
 
-  if (filtered.length === 0) {
+  if (previewItems.length === 0) {
     const emptyEl = document.createElement('div');
     emptyEl.className = 'vault-empty';
-    emptyEl.textContent = items.length === 0
-      ? 'No archived blueprints in the Public Free Vault yet. Run the first scan above!'
-      : 'No archived architectures match "' + query + '".';
+    emptyEl.textContent = 'No archived blueprints in the Public Free Vault yet. Run the first scan above!';
     dom.vaultList.appendChild(emptyEl);
     return;
   }
 
-  for (let i = 0; i < filtered.length; i++) {
-    const item = filtered[i];
+  for (let i = 0; i < previewItems.length; i++) {
+    const item = previewItems[i];
     const domain = item.domain || extractDomain(item.url);
     const scannedAt = item.scannedAt || item.updatedAt || item.createdAt || item.timestamp;
     const scannedTime = scannedAt ? new Date(scannedAt).getTime() : 0;
@@ -720,13 +713,10 @@ function renderVaultList() {
     const actionsCol = document.createElement('div');
     actionsCol.className = 'vault-item-actions';
 
-    const viewBtn = document.createElement('button');
-    viewBtn.type = 'button';
-    viewBtn.className = 'btn btn-sm btn-primary';
-    viewBtn.textContent = 'View & Download Free';
-    viewBtn.addEventListener('click', function () {
-      handleFetchVaultReport(item.url, viewBtn);
-    });
+    const openLink = document.createElement('a');
+    openLink.href = 'vault.html?site=' + encodeURIComponent(item.url);
+    openLink.className = 'btn btn-sm btn-primary';
+    openLink.textContent = 'Open Blueprint Page';
 
     const rescanBtn = document.createElement('button');
     rescanBtn.type = 'button';
@@ -736,7 +726,7 @@ function renderVaultList() {
       handleVaultRescan(item.url);
     });
 
-    actionsCol.appendChild(viewBtn);
+    actionsCol.appendChild(openLink);
     actionsCol.appendChild(rescanBtn);
 
     card.appendChild(mainCol);
@@ -768,82 +758,6 @@ async function loadPublicVault() {
     appState.vaultLoaded = true;
     renderVaultList();
     dom.vaultCountPill.textContent = 'Vault Unavailable';
-  }
-}
-
-async function handleFetchVaultReport(targetUrl, triggerBtn) {
-  if (appState.isScanning) {
-    showToast('A live scan is currently running.');
-    return;
-  }
-
-  const originalLabel = triggerBtn.textContent;
-  triggerBtn.disabled = true;
-  triggerBtn.textContent = 'Loading...';
-  hideAlert();
-
-  try {
-    const data = await postWorkerJson(
-      { action: 'fetch_vault_report', url: targetUrl },
-      null,
-      { omitAuth: true }
-    );
-
-    resetScanResults();
-    appState.currentTargetUrl = targetUrl;
-
-    const stepsPayload = (data && (data.steps || data.results || data.report)) || data;
-    let populatedCount = 0;
-
-    if (Array.isArray(stepsPayload)) {
-      for (let i = 0; i < stepsPayload.length; i++) {
-        const entry = stepsPayload[i];
-        if (!entry) continue;
-        const stepNum = Number(entry.step || (i + 1));
-        const content = entry.result || entry.content || entry.markdown || '';
-        if (stepNum >= 1 && stepNum <= 6 && typeof content === 'string' && content.trim() !== '') {
-          appState.stepStatuses[stepNum] = 'completed';
-          appState.stepResults[stepNum] = content;
-          appState.stepTokens[stepNum] = Number.isFinite(entry.tokensUsed) ? Math.floor(entry.tokensUsed) : 0;
-          populatedCount++;
-        }
-      }
-    } else if (stepsPayload && typeof stepsPayload === 'object') {
-      for (let s = 1; s <= 6; s++) {
-        const val = stepsPayload[s] !== undefined ? stepsPayload[s] : stepsPayload[String(s)];
-        if (typeof val === 'string' && val.trim() !== '') {
-          appState.stepStatuses[s] = 'completed';
-          appState.stepResults[s] = val;
-          appState.stepTokens[s] = 0;
-          populatedCount++;
-        } else if (val && typeof val === 'object' && typeof val.result === 'string' && val.result.trim() !== '') {
-          appState.stepStatuses[s] = 'completed';
-          appState.stepResults[s] = val.result;
-          appState.stepTokens[s] = Number.isFinite(val.tokensUsed) ? Math.floor(val.tokensUsed) : 0;
-          populatedCount++;
-        }
-      }
-    }
-
-    if (populatedCount === 0) {
-      throw new Error('Vault report returned empty blueprint data.');
-    }
-
-    dom.pipelineSummaryStatus.textContent = 'Vault Archive (06 / 06)';
-    renderStepper();
-    renderOutputs();
-
-    dom.outputToolbar.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-    const reportText = buildFullMarkdownReport();
-    const domainSlug = extractDomain(targetUrl).replace(/[^a-z0-9.-]/gi, '_');
-    await bulletproofDownloadReport(reportText, 'siray-vault-' + domainSlug + '.txt');
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unable to fetch archived blueprint.';
-    showAlert('Vault Fetch Error', message);
-  } finally {
-    triggerBtn.disabled = false;
-    triggerBtn.textContent = originalLabel;
   }
 }
 
@@ -1528,8 +1442,6 @@ function bindEvents() {
     }
   });
 
-  dom.vaultSearchInput.addEventListener('input', renderVaultList);
-
   dom.refreshBalanceBtn.addEventListener('click', async function () {
     dom.refreshBalanceBtn.disabled = true;
     await refreshServerBalance();
@@ -1732,6 +1644,11 @@ async function initApp() {
   if (savedIdentity) {
     appState.seedPhrase = savedIdentity.seedPhrase;
     appState.accountHash = savedIdentity.accountHash;
+  }
+
+  const rescanParam = new URLSearchParams(window.location.search).get('rescan');
+  if (rescanParam && isValidHttpUrl(rescanParam)) {
+    dom.targetUrlInput.value = rescanParam.trim();
   }
 
   applyTheme(appState.theme);
