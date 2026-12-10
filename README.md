@@ -4,7 +4,7 @@
 
 Instead of guessing blindly or claiming deep server-side access, SIRAY first inspects publicly observable signals (HTTP response headers, CDN fingerprints, and initial HTML signatures) and instructs the AI to separate **observed facts** from **inferred architectural estimates**.
 
-🔗 **Live Web App:** [github.io](https://rh-devlab.github.io/siray/#)
+🔗 **Live Web App:** [Siray](https://rh-devlab.github.io/siray/#)
 
 ---
 
