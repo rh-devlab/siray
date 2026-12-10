@@ -63,3 +63,9 @@ Instead of guessing blindly or claiming deep server-side access, SIRAY first ins
 ## License
 
 This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+
+
+<div align="center">
+  <br />
+  <p><strong>Made in India with ❤️ for makers around the world.</strong></p>
+</div>
