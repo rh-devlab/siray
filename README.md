@@ -7,8 +7,9 @@ Instead of guessing blindly or claiming deep server-side access, SIRAY first ins
 
 <div align="center">
   <br />
-  <p><strong>🔗 **Live Web App:** [Siray](https://rh-devlab.github.io/siray/#)</strong></p>
+  <p><strong>🔗 Live Web App: <a href="https://rh-devlab.github.io/siray/">Siray</a></strong></p>
 </div>
+
 
 
 ---
