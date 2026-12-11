@@ -12,9 +12,9 @@ const initData = (tg && tg.initData) || '';
 const CONFIG = {
   PREFS_KEY: 'siray_ui_prefs_v1',
   IDENTITY_KEY: 'siray_sovereign_identity_v1',
-  REQUEST_TIMEOUT_MS: 60000,
-  AUTO_RETRY_DELAY_MS: 4000,
-  DEFAULT_RATE_LIMIT_SECONDS: 5,
+  REQUEST_TIMEOUT_MS: 35000,
+  AUTO_RETRY_DELAY_MS: 25000,
+  DEFAULT_RATE_LIMIT_SECONDS: 25,
   DEFAULT_WORKER_URL: WORKER_URL,
   RATE_LIMIT_STATUS_TEXT: 'High live traffic — processing your X-Ray in queue...',
   STEPS: [
@@ -1184,9 +1184,9 @@ async function runDeepXRay(targetUrl, startFromStep, runOptions) {
             break;
           }
 
-          // Silent auto-retry every 4 seconds for network drops, timeouts, and retryable server errors
+          // Silent auto-retry for network drops, timeouts, and retryable server errors
           appState.stepStatuses[meta.step] = 'scanning';
-          dom.pipelineSummaryStatus.textContent = 'Running ' + meta.code + ' /06 (retrying...)';
+          dom.pipelineSummaryStatus.textContent = CONFIG.RATE_LIMIT_STATUS_TEXT;
           renderStepper();
           try {
             await sleepWithAbort(CONFIG.AUTO_RETRY_DELAY_MS, appState.abortController.signal);
@@ -1219,13 +1219,13 @@ async function runDeepXRay(targetUrl, startFromStep, runOptions) {
             break;
           }
 
-          dom.pipelineSummaryStatus.textContent = 'Running ' + meta.code + ' /06';
+          dom.pipelineSummaryStatus.textContent = 'Running ' + meta.code + ' / 06';
           continue;
         }
 
         if (!stepData || typeof stepData.result !== 'string') {
           appState.stepStatuses[meta.step] = 'scanning';
-          dom.pipelineSummaryStatus.textContent = 'Running ' + meta.code + ' /06 (retrying...)';
+          dom.pipelineSummaryStatus.textContent = CONFIG.RATE_LIMIT_STATUS_TEXT;
           renderStepper();
           try {
             await sleepWithAbort(CONFIG.AUTO_RETRY_DELAY_MS, appState.abortController.signal);
